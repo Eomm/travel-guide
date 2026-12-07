@@ -52,6 +52,9 @@ and push to publish.
 - **Places**: the catalog, with the wishlist (places in no day), opening hours and audio guides.
 - **Logistics**: accommodations, transports and reservations; a stop picks its reservation from its form.
 
+The trip `resources` (the Resources tab) are not edited by the Planner yet: they are kept as they are in the
+export, and deleting a place removes it from the resources linked to it.
+
 Drafts are autosaved in this browser's `localStorage` (`travel-guide.planner.<slug>`), one per trip: they don't
 reach other devices, and the trash button discards one. Files (images, audio) are not uploaded: the Planner
 edits their paths, the files go in the trip folder. The code is in `src/pages/planner/` (pages and forms) and
@@ -94,7 +97,7 @@ the result is the same file.
 - **Routes**: `/` lists the trips; `/plan` and `/plan/:slug/<section>` are the Planner (`src/pages/planner/`,
   `usePlanner()` from `src/planner/planner.ts`); `/:slug` is `src/pages/TripLayout.tsx`, which loads the trip once (header,
   bottom tab bar, loading/error states) and renders the pages in `src/pages/trip/` (itinerary, places, logistics,
-  budget). Inside them, `useTrip()` (`src/data/trip-context.ts`) returns `{ slug, trip }`.
+  budget, resources). Inside them, `useTrip()` (`src/data/trip-context.ts`) returns `{ slug, trip }`.
 - **Styles**: design tokens (colors with a dark-mode block, spacing, radius, font sizes, shadow, layout sizes)
   are CSS custom properties in `src/styles.css`, together with the reset and base element styles. Everything
   else goes in a CSS module next to its component (`Foo.tsx` + `Foo.module.css`) and uses the tokens.

@@ -44,7 +44,7 @@ opening hours, budget rules, geo/route helpers, formatting, and `edit.ts` (pure 
 
 **App.** `/` lists trips; `/:slug` is `src/pages/TripLayout.tsx`, which loads the trip once and provides it via
 `useTrip()` (`src/data/trip-context.ts`) to the tab pages in `src/pages/trip/` (itinerary, places, logistics,
-budget). `/plan/...` is the Planner: `src/pages/planner/` (UI) + `src/planner/` (state via `usePlanner()`, drafts in
+budget, resources). `/plan/...` is the Planner: `src/pages/planner/` (UI) + `src/planner/` (state via `usePlanner()`, drafts in
 `localStorage` keyed `travel-guide.planner.<slug>`, import/export). It edits a trip in the browser, re-runs the
 same validation after each change, and exports a `trip.json` the user commits by hand. An app-wide audio player
 (`src/audio/`) keeps playing across pages.

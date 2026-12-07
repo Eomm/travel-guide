@@ -26,6 +26,7 @@ export const en: Messages = {
   'nav.places': 'Places',
   'nav.logistics': 'Logistics',
   'nav.budget': 'Budget',
+  'nav.resources': 'Resources',
 
   // home
   'home.title': 'Travel Guide',
@@ -119,6 +120,7 @@ export const en: Messages = {
   'places.address': 'Address',
   'places.notes': 'Notes',
   'places.audio': 'Audio guides',
+  'places.resources': 'Resources',
   'places.transcript': 'Transcript',
   'places.audioUnavailable': 'Audio not available yet.',
   'places.itinerary': 'In the itinerary',
@@ -136,6 +138,12 @@ export const en: Messages = {
   'places.closeSelection': 'Close',
   'places.noCoords.one': '{count} place without coordinates is not on the map.',
   'places.noCoords.other': '{count} places without coordinates are not on the map.',
+
+  // resources
+  'resources.title': 'Resources',
+  'resources.empty': 'No resources for this trip.',
+  'resources.type.link': 'Links',
+  'resources.places': 'Linked places',
 
   // logistics
   'logistics.title': 'Logistics',

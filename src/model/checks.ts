@@ -38,6 +38,7 @@ export function checkTrip(trip: Trip): CheckResult {
   checkUnique(listed(accommodations, 'logistics', 'accommodations'))
   checkUnique(listed(transports, 'logistics', 'transports'))
   checkUnique(listed(reservations, 'logistics', 'reservations'))
+  checkUnique(listed(trip.resources ?? [], 'resources'))
 
   // 2. References point to existing items.
   const places = new Map(trip.places.map((p) => [p.id, p]))
@@ -58,6 +59,9 @@ export function checkTrip(trip: Trip): CheckResult {
   }
   accommodations.forEach((a, i) => checkRef(a.placeId, places, ['logistics', 'accommodations', i, 'placeId'], 'place'))
   reservations.forEach((r, i) => checkRef(r.placeId, places, ['logistics', 'reservations', i, 'placeId'], 'place'))
+  trip.resources?.forEach((resource, r) =>
+    resource.placeIds?.forEach((id, i) => checkRef(id, places, ['resources', r, 'placeIds', i], 'place')),
+  )
 
   // 3. A reservation is used by at most one stop, on its date and at its time.
   const bookedBy = new Map<string, Path>()

@@ -25,6 +25,7 @@ export const it = {
   'nav.places': 'Luoghi',
   'nav.logistics': 'Logistica',
   'nav.budget': 'Budget',
+  'nav.resources': 'Risorse',
 
   // home
   'home.title': 'Travel Guide',
@@ -118,6 +119,7 @@ export const it = {
   'places.address': 'Indirizzo',
   'places.notes': 'Note',
   'places.audio': 'Audioguide',
+  'places.resources': 'Risorse',
   'places.transcript': 'Trascrizione',
   'places.audioUnavailable': 'Audio non ancora disponibile.',
   'places.itinerary': 'Nell\'itinerario',
@@ -135,6 +137,12 @@ export const it = {
   'places.closeSelection': 'Chiudi',
   'places.noCoords.one': '{count} luogo senza coordinate non è sulla mappa.',
   'places.noCoords.other': '{count} luoghi senza coordinate non sono sulla mappa.',
+
+  // resources
+  'resources.title': 'Risorse',
+  'resources.empty': 'Nessuna risorsa per questo viaggio.',
+  'resources.type.link': 'Link',
+  'resources.places': 'Luoghi collegati',
 
   // logistics
   'logistics.title': 'Logistica',

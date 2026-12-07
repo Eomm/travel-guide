@@ -1,7 +1,7 @@
 import type { ComponentType } from 'react'
 import { NavLink, useMatch } from 'react-router'
 import { useI18n, type MessageKey } from '../i18n/i18n.ts'
-import { BudgetIcon, ItineraryIcon, LogisticsIcon, PlacesIcon } from './icons.tsx'
+import { BudgetIcon, ItineraryIcon, LogisticsIcon, PlacesIcon, ResourcesIcon } from './icons.tsx'
 import styles from './TabBar.module.css'
 
 export interface Tab {
@@ -20,6 +20,7 @@ const tripTabs: Tab[] = [
   { to: 'places', label: 'nav.places', Icon: PlacesIcon },
   { to: 'logistics', label: 'nav.logistics', Icon: LogisticsIcon },
   { to: 'budget', label: 'nav.budget', Icon: BudgetIcon },
+  { to: 'resources', label: 'nav.resources', Icon: ResourcesIcon },
 ]
 
 /** Fixed bottom navigation between the sections of a page: the trip ones by default. */

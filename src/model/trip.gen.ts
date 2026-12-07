@@ -46,6 +46,10 @@ export type Price = number
  * Local date-time without offset, YYYY-MM-DDTHH:MM. Interpreted in trip.timezone unless a timezone is given next to it.
  */
 export type LocalDateTime = string
+/**
+ * A resource of the trip; type picks its kind (only link for now).
+ */
+export type TripResource = LinkResource
 
 /**
  * One trip. Stored as trips/<slug>/trip.json or trip.json5; the folder name is the trip URL slug. All prices are in trip.currency. All local dates/times are in trip.timezone.
@@ -60,6 +64,10 @@ export interface Trip {
   places: Place[]
   days: Day[]
   logistics?: Logistics
+  /**
+   * Reference material for the trip (maps, documents, links), listed in the Resources tab and shown on the places they are linked to. The type says what kind of resource it is.
+   */
+  resources?: TripResource[]
   /**
    * Custom data: any key starting with `x-`.
    */
@@ -370,6 +378,33 @@ export interface Reservation {
   price?: Price
   url?: Url
   notes?: MarkdownText
+  /**
+   * Custom data: any key starting with `x-`.
+   */
+  [k: `x-${string}`]: unknown
+}
+/**
+ * A link to a document or page, e.g. a subway map PDF: an http(s) URL or a file in the trip folder.
+ */
+export interface LinkResource {
+  id: Id
+  type: 'link'
+  /**
+   * Text of the link.
+   */
+  name: string
+  /**
+   * Absolute http(s) URL or a path relative to the trip folder (e.g. docs/metro-map.pdf).
+   */
+  url: Resource
+  /**
+   * What the resource contains. Shown in the Resources tab only.
+   */
+  description?: MarkdownText
+  /**
+   * References to places[].id: the resource is shown on these places and on their itinerary stops.
+   */
+  placeIds?: Id[]
   /**
    * Custom data: any key starting with `x-`.
    */

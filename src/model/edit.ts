@@ -95,7 +95,7 @@ export function moveStop(trip: Trip, from: [number, number], toDay: number, toIn
   return insertStop(removeStop(trip, fromDay, fromIndex), toDay, index, stop)
 }
 
-/** Removes the place at `placeIndex` from the catalog, and the stops that use it. */
+/** Removes the place at `placeIndex` from the catalog, the stops that use it and the links of the resources to it. */
 export function removePlace(trip: Trip, placeIndex: number): Trip {
   const id = trip.places[placeIndex]?.id
   const places = trip.places.filter((_, p) => p !== placeIndex)
@@ -105,6 +105,13 @@ export function removePlace(trip: Trip, placeIndex: number): Trip {
     ...trip,
     places,
     days: trip.days.map((day) => ({ ...day, stops: day.stops.filter((stop) => stop.placeId !== id) })),
+    ...(trip.resources && {
+      resources: trip.resources.map((resource) => {
+        if (!resource.placeIds?.includes(id)) return resource
+        const placeIds = resource.placeIds.filter((placeId) => placeId !== id)
+        return withoutUndefined({ ...resource, placeIds: placeIds.length ? placeIds : undefined })
+      }),
+    }),
   }
 }
 

@@ -35,6 +35,13 @@
     },
     "logistics": {
       "$ref": "#/$defs/logistics"
+    },
+    "resources": {
+      "description": "Reference material for the trip (maps, documents, links), listed in the Resources tab and shown on the places they are linked to. The type says what kind of resource it is.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/tripResource"
+      }
     }
   },
   "patternProperties": {
@@ -868,6 +875,66 @@
             "$ref": "#/$defs/reservation"
           }
         }
+      },
+      "additionalProperties": false
+    },
+    "tripResource": {
+      "title": "TripResource",
+      "description": "A resource of the trip; type picks its kind (only link for now).",
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "discriminator": {
+        "propertyName": "type"
+      },
+      "oneOf": [
+        {
+          "$ref": "#/$defs/linkResource"
+        }
+      ]
+    },
+    "linkResource": {
+      "title": "LinkResource",
+      "description": "A link to a document or page, e.g. a subway map PDF: an http(s) URL or a file in the trip folder.",
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "name",
+        "url"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "type": {
+          "const": "link"
+        },
+        "name": {
+          "description": "Text of the link.",
+          "type": "string",
+          "minLength": 1
+        },
+        "url": {
+          "description": "Absolute http(s) URL or a path relative to the trip folder (e.g. docs/metro-map.pdf).",
+          "$ref": "#/$defs/resource"
+        },
+        "description": {
+          "description": "What the resource contains. Shown in the Resources tab only.",
+          "$ref": "#/$defs/text"
+        },
+        "placeIds": {
+          "description": "References to places[].id: the resource is shown on these places and on their itinerary stops.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "uniqueItems": true
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
       },
       "additionalProperties": false
     }

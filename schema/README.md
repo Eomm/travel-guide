@@ -13,6 +13,26 @@ See `trips/hiroshima-sample/trip.json5` for a complete example.
 | `places[]` | Places catalog. Places not used by any stop form the wishlist |
 | `days[]` | `date`, optional `start` point, ordered `stops[]`, optional `end` point. A stop references a place (`placeId`) or is a free `title`; `travel` describes how to get there from the previous stop (or from `start`); `bookedId` links it to a reservation |
 | `logistics` | `accommodations[]`, `transports[]` (flights, trains, passes), `reservations[]` |
+| `resources[]` | Reference material (maps, documents), listed in the Resources tab. `type` says the kind of resource; `placeIds` links it to places (see below) |
+
+Resources:
+- Every resource has an `id`, a `type` and the fields of that type. The only type for now is `link`: `name` (the
+  link text), `url` (an http(s) URL, or a file in the trip folder such as `docs/metro-map.pdf`, published with the
+  trip), an optional `description` (what it contains) and optional `placeIds`.
+- A resource can be linked to many places and a place to many resources. The Resources tab shows every resource
+  with its description and places; a place page and the itinerary stops on that place show the links only.
+- The schema picks the fields from `type` (a `discriminator`); a new type is a new branch of `tripResource`.
+
+```json5
+resources: [
+  {
+    id: 'tokyo-metro-map', type: 'link', name: 'Tokyo subway map (PDF)',
+    url: 'https://www.tokyometro.jp/station/pdf/202305/202305_number_en.pdf',
+    description: 'Official map of the Tokyo Metro and Toei lines, with the station numbers.',
+    placeIds: ['shinagawa-station'],
+  },
+],
+```
 
 Start and end of a day:
 - `start` (place, accommodation or free point with `lat`/`lng`) defaults to the accommodation of the previous night.
@@ -42,13 +62,14 @@ When `distanceKm` is missing, the build computes it from the route service, or f
 ## Checks done by the build (not expressible in JSON Schema)
 
 Errors:
-1. `id`s are unique within places, within all stops, and within each logistics list.
-2. Every `placeId`, `accommodationId`, `bookedId` points to an existing item (`start` and `end` included).
+1. `id`s are unique within places, within all stops, within each logistics list, and within resources.
+2. Every `placeId`, `accommodationId`, `bookedId` and resource `placeIds` entry points to an existing item
+   (`start` and `end` included).
 3. A reservation is referenced by at most one stop; the stop's day `date` equals the reservation `date`, and
    the stop `time` equals the reservation `time` when set.
 4. Day dates are unique, in order, and inside `trip.startDate`..`trip.endDate`; `endDate >= startDate`.
 5. Stop times within a day are ascending; `end.time`, when set, is not before the last stop time.
-6. Relative files (`src`, `image`, `cover`) exist in the trip folder.
+6. Relative files (`src`, `image`, `cover`, resource `url`) exist in the trip folder.
 
 Warnings:
 - a stop (from `time` for `durationMin`) outside the place's `openingHours.weekly`, or on one of its `closedDates`;

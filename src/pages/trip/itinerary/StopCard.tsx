@@ -3,6 +3,7 @@ import { playerTrack } from '../../../audio/audio.ts'
 import { PlayButton } from '../../../components/audio/AudioControls.tsx'
 import { HeadphonesIcon, PlacesIcon, WarningIcon } from '../../../components/icons.tsx'
 import Price from '../../../components/Price.tsx'
+import ResourceLink from '../../../components/ResourceLink.tsx'
 import { useTrip } from '../../../data/trip-context.ts'
 import { type I18n, useI18n } from '../../../i18n/i18n.ts'
 import { stopCost } from '../../../model/budget.ts'
@@ -11,6 +12,7 @@ import { type HoursProblem, hoursProblem } from '../../../model/hours.ts'
 import { placeUrl } from '../../../model/maps.ts'
 import { categoryLabel } from '../../../model/places.ts'
 import type { Point } from '../../../model/points.ts'
+import { placeResources } from '../../../model/resources.ts'
 import type { Stop } from '../../../model/trip.gen.ts'
 import styles from './StopCard.module.css'
 
@@ -59,6 +61,7 @@ export default function StopCard({ stop, point, date, id, highlighted, number, o
   const hours = place?.openingHours && hoursProblem(place.openingHours, date, stop.time, stop.durationMin)
   // the audio of the stop itself; the place tracks are on the place page, linked below
   const placeTracks = place?.audio?.filter((track) => track.src).length ?? 0
+  const resources = placeResources(trip, place?.id)
   const tracks = (stop.audio ?? []).map((track) => playerTrack(track, slug, point.name, trip.trip.title)).filter((track) => !!track)
   return (
     <article id={id} className={highlighted ? `${styles.card} ${styles.highlighted}` : styles.card}>
@@ -109,6 +112,9 @@ export default function StopCard({ stop, point, date, id, highlighted, number, o
           {placeTracks === 1 ? t('itinerary.audioGuides.one') : t('itinerary.audioGuides.other', { count: placeTracks })}
         </Link>
       )}
+      {resources.map((resource) => (
+        <ResourceLink key={resource.id} resource={resource} className={styles.maps} />
+      ))}
       {maps && (
         <a className={styles.maps} href={maps} target="_blank" rel="noreferrer"
           aria-label={t('itinerary.mapsOf', { name: point.name })}>

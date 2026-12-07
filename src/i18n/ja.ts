@@ -27,6 +27,7 @@ export const ja: Messages = {
   'nav.places': 'スポット',
   'nav.logistics': '手配',
   'nav.budget': '予算',
+  'nav.resources': '資料',
 
   // home
   'home.title': 'Travel Guide',
@@ -120,6 +121,7 @@ export const ja: Messages = {
   'places.address': '住所',
   'places.notes': 'メモ',
   'places.audio': '音声ガイド',
+  'places.resources': '資料',
   'places.transcript': '書き起こし',
   'places.audioUnavailable': '音声はまだありません。',
   'places.itinerary': '旅程',
@@ -137,6 +139,12 @@ export const ja: Messages = {
   'places.closeSelection': '閉じる',
   'places.noCoords.one': '座標のないスポット{count}件は地図に表示されません。',
   'places.noCoords.other': '座標のないスポット{count}件は地図に表示されません。',
+
+  // resources
+  'resources.title': '資料',
+  'resources.empty': 'この旅行の資料はありません。',
+  'resources.type.link': 'リンク',
+  'resources.places': '関連スポット',
 
   // logistics
   'logistics.title': '手配',

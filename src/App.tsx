@@ -13,6 +13,7 @@ import Itinerary from './pages/trip/Itinerary.tsx'
 import Logistics from './pages/trip/Logistics.tsx'
 import PlaceDetail from './pages/trip/PlaceDetail.tsx'
 import Places from './pages/trip/Places.tsx'
+import Resources from './pages/trip/Resources.tsx'
 
 export default function App() {
   return (
@@ -35,6 +36,7 @@ export default function App() {
         <Route path="places/:placeId" element={<PlaceDetail />} />
         <Route path="logistics" element={<Logistics />} />
         <Route path="budget" element={<Budget />} />
+        <Route path="resources" element={<Resources />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

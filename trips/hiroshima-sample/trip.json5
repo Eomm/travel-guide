@@ -834,4 +834,16 @@
       },
     ],
   },
+
+  // Materiale utile durante il viaggio, nella scheda Risorse; placeIds lo mostra anche su quei luoghi e sulle loro tappe.
+  resources: [
+    {
+      id: 'tokyo-metro-map',
+      type: 'link',
+      name: 'Mappa della metropolitana di Tokyo (PDF)',
+      url: 'https://www.tokyometro.jp/station/pdf/202305/202305_number_en.pdf',
+      description: "Mappa ufficiale in inglese delle linee Tokyo Metro e Toei, con il numero di ogni stazione (es. G09). Utile all'arrivo e alla partenza da Haneda: la linea Keikyū dall'aeroporto prosegue sulla Toei Asakusa.",
+      placeIds: ['shinagawa-station'],
+    },
+  ],
 }

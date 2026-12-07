@@ -48,6 +48,8 @@ export async function generateValidator(): Promise<{ js: string; dts: string }> 
     strict: true,
     // The schema uses `anyOf: [{ required: [...] }]`, which strictRequired rejects.
     strictRequired: false,
+    // resources[] is a oneOf by `type`: validate only the matching branch (clear errors, one per field).
+    discriminator: true,
     code: { source: true, esm: true, lines: true },
   })
   const code = standaloneCode(ajv, ajv.compile(schema))

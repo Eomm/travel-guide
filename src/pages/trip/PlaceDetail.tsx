@@ -5,6 +5,7 @@ import { isSameTrack, playerTrack, useAudio } from '../../audio/audio.ts'
 import { PlayButton, SeekBar } from '../../components/audio/AudioControls.tsx'
 import { BackIcon, GlobeIcon, PhoneIcon, PlacesIcon, TicketIcon } from '../../components/icons.tsx'
 import PlaceBadges from '../../components/PlaceBadges.tsx'
+import ResourceLink from '../../components/ResourceLink.tsx'
 import Price from '../../components/Price.tsx'
 import Stars from '../../components/Stars.tsx'
 import { useTrip } from '../../data/trip-context.ts'
@@ -13,6 +14,7 @@ import { useI18n, type Lang } from '../../i18n/i18n.ts'
 import { formatClock, formatDate, locale } from '../../model/format.ts'
 import { placeUrl } from '../../model/maps.ts'
 import { categoryLabel, groupWeekly, placeUses, weekdays, type Weekday } from '../../model/places.ts'
+import { placeResources } from '../../model/resources.ts'
 import type { AudioTrack, OpeningHours, Place } from '../../model/trip.gen.ts'
 import styles from './PlaceDetail.module.css'
 
@@ -150,6 +152,7 @@ export default function PlaceDetail() {
   }
 
   const uses = placeUses(trip).get(place.id) ?? []
+  const resources = placeResources(trip, place.id)
   const hours = place.openingHours
   const hasHours = hours && (hours.text || hours.closures || hours.weekly)
 
@@ -228,6 +231,18 @@ export default function PlaceDetail() {
           <ul className={styles.tracks}>
             {place.audio.map((track, index) => (
               <AudioGuide key={track.id ?? index} track={track} place={place} />
+            ))}
+          </ul>
+        </Section>
+      )}
+
+      {resources.length > 0 && (
+        <Section id="resources" title={t('places.resources')}>
+          <ul className={styles.resources}>
+            {resources.map((resource) => (
+              <li key={resource.id}>
+                <ResourceLink resource={resource} className={styles.resource} />
+              </li>
             ))}
           </ul>
         </Section>

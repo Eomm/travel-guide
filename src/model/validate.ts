@@ -1,5 +1,6 @@
 import type { ErrorObject } from 'ajv'
 import { formatPath, type Issue } from './issues.ts'
+import { resourceTypes } from './resources.ts'
 import type { Trip } from './trip.gen.ts'
 import validate, { patternDefs } from './validate-trip.gen.js'
 
@@ -76,6 +77,13 @@ function toIssues(errors: ErrorObject[]): Issue[] {
     if (keyword === 'additionalProperties' || keyword === 'unevaluatedProperties') {
       const key = (params.additionalProperty ?? params.unevaluatedProperty) as string
       issues.push({ path: formatPath([...segments, key]), message: 'unknown key (use an x- prefix for custom data)' })
+    } else if (keyword === 'discriminator') {
+      // resources[]: an unknown `type` (a missing one is already a `required` error)
+      const missing = errors.some((e) =>
+        e.keyword === 'required' && e.instancePath === error.instancePath && e.params.missingProperty === params.tag)
+      if (!missing) {
+        issues.push({ path: formatPath([...segments, params.tag as string]), message: `must be one of: ${resourceTypes.join(', ')}` })
+      }
     } else if (keyword === 'required') {
       issues.push({ path: formatPath([...segments, params.missingProperty as string]), message: 'is required' })
     } else if (keyword === 'summary') {
