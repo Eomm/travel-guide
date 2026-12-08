@@ -10,6 +10,7 @@ import type { Stop, Trip } from '../../../model/trip.gen.ts'
 import { usePlanner } from '../../../planner/planner.ts'
 import { fieldId } from '../form/fields.ts'
 import AudioTracks from '../form/AudioTracks.tsx'
+import StopTasks from '../form/StopTasks.tsx'
 import { IssueList, NumberField, Row, SelectField, TextField } from '../form/Fields.tsx'
 import PlaceFields from '../places/PlaceFields.tsx'
 import styles from './Days.module.css'
@@ -104,6 +105,7 @@ export default function StopEditor({ dayIndex, stopIndex, leg }: { dayIndex: num
               value={stop.bookedId} onChange={book} />
             <TextField path={path('notes')} label={t('planner.stop.notes')} hint={t('planner.hint.markdown')} rows={3}
               value={stop.notes} onChange={set('notes')} />
+            <StopTasks path={path('tasks')} value={stop.tasks} onChange={set('tasks')} />
             <AudioTracks path={path('audio')} value={stop.audio} onChange={set('audio')} />
             {place && (
               <fieldset className={styles.place}>

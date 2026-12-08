@@ -100,6 +100,22 @@ export default function StopCard({ stop, point, date, id, highlighted, number, o
         </p>
       )}
       {stop.notes && <p className={styles.notes}>{stop.notes}</p>}
+      {stop.tasks && stop.tasks.length > 0 && (
+        <section className={styles.tasks} aria-label={t('itinerary.tasks')}>
+          <h3 className={styles.tasksTitle}>{t('itinerary.tasks')}</h3>
+          <ul className={styles.taskList}>
+            {stop.tasks.map((task, i) => (
+              <li key={i} className={styles.task}>
+                <p className={styles.taskLine}>
+                  {task.url ? <a href={task.url} target="_blank" rel="noreferrer">{task.title}</a> : task.title}
+                  {task.price !== undefined && <Price amount={task.price} />}
+                </p>
+                {task.notes && <p className={styles.notes}>{task.notes}</p>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {tracks.map((track) => (
         <PlayButton key={track.src} track={track} className={styles.audio}>
           {track.title}

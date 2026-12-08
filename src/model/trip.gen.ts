@@ -261,6 +261,10 @@ export interface Stop {
   price?: Price
   travel?: Travel
   audio?: AudioTrack[]
+  /**
+   * Small things to do during the stop (buy a transport card, get a SIM), listed under it. Their prices are added to the budget.
+   */
+  tasks?: Task[]
   notes?: MarkdownText
   /**
    * Custom data: any key starting with `x-`.
@@ -286,6 +290,25 @@ export interface Travel {
    */
   line?: string
   notes?: MarkdownText
+}
+/**
+ * Something to do during a stop, not a stop of its own.
+ */
+export interface Task {
+  title: string
+  /**
+   * Cost of the task, added to the day and trip totals.
+   */
+  price?: Price
+  /**
+   * Where to read more or buy online.
+   */
+  url?: Url
+  notes?: MarkdownText
+  /**
+   * Custom data: any key starting with `x-`.
+   */
+  [k: `x-${string}`]: unknown
 }
 /**
  * Where the day ends. Defaults to the accommodation of that night, else the start of the next day; the last day has no default.

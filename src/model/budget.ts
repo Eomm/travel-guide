@@ -12,17 +12,23 @@ export function stopCost(stop: Stop, trip: Trip): number | undefined {
 
 const sum = (values: (number | undefined)[]) => values.reduce<number>((total, value) => total + (value ?? 0), 0)
 
+/** Sum of the prices of the stop tasks; tasks without a price count as free. */
+export const tasksCost = (stop: Stop): number => sum((stop.tasks ?? []).map((task) => task.price))
+
 export interface DayCost {
   stops: number
+  /** The tasks of the stops. */
+  tasks: number
   travel: number
   total: number
 }
 
-/** Stops and travel of one day, including the travel to the end of the day. */
+/** Stops, their tasks and travel of one day, including the travel to the end of the day. */
 export function dayCost(day: Day, trip: Trip): DayCost {
   const stops = sum(day.stops.map((stop) => stopCost(stop, trip)))
+  const tasks = sum(day.stops.map(tasksCost))
   const travel = sum([...day.stops.map((stop) => stop.travel?.price), day.end?.travel?.price])
-  return { stops, travel, total: stops + travel }
+  return { stops, tasks, travel, total: stops + tasks + travel }
 }
 
 export interface TripCost {
@@ -58,14 +64,17 @@ export interface MissingPrice {
 /** A non-walk leg without a price. */
 const unpricedLeg = (travel?: Travel) => travel && travel.mode !== 'walk' && travel.price === undefined
 
-/** Unknown costs, so the total is a lower bound: stops without a cost and non-walk legs (end of day too) without a price. */
+/**
+ * Unknown costs, so the total is a lower bound: stops without a cost and non-walk legs (end of day too) without a price.
+ * A stop with tasks is not one: what it costs is in its tasks (a task without a price is free).
+ */
 export function missingPrices(trip: Trip): MissingPrice[] {
   return trip.days.flatMap((day) => {
     const missing = day.stops.flatMap((stop) => {
       const item = { date: day.date, time: stop.time, name: stopPoint(stop, trip).name }
       const found: MissingPrice[] = []
       if (unpricedLeg(stop.travel)) found.push({ ...item, leg: stop.travel?.mode })
-      if (stopCost(stop, trip) === undefined) found.push(item)
+      if (stopCost(stop, trip) === undefined && !stop.tasks?.length) found.push(item)
       return found
     })
     if (unpricedLeg(day.end?.travel)) {

@@ -629,6 +629,42 @@
             "$ref": "#/$defs/audioTrack"
           }
         },
+        "tasks": {
+          "description": "Small things to do during the stop (buy a transport card, get a SIM), listed under it. Their prices are added to the budget.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/task"
+          }
+        },
+        "notes": {
+          "$ref": "#/$defs/text"
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false
+    },
+    "task": {
+      "title": "Task",
+      "description": "Something to do during a stop, not a stop of its own.",
+      "type": "object",
+      "required": [
+        "title"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "price": {
+          "description": "Cost of the task, added to the day and trip totals.",
+          "$ref": "#/$defs/price"
+        },
+        "url": {
+          "description": "Where to read more or buy online.",
+          "$ref": "#/$defs/url"
+        },
         "notes": {
           "$ref": "#/$defs/text"
         }

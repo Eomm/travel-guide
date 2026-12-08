@@ -19,6 +19,17 @@
   places: [
     // --- Stazioni ---
     {
+      id: 'haneda-t3',
+      name: 'Aeroporto di Haneda (Terminal 3)',
+      category: 'info',
+      icon: 'plane',
+      description: 'Il terminal dei voli internazionali di Haneda, collegato alle stazioni Keikyū e Tokyo Monorail.',
+      info: "L'Aeroporto Internazionale di Tokyo, noto come aeroporto di Haneda (HND), si trova a Ōta, 15 km a sud della stazione di Tokyo. Il Terminal 3 è quello dei voli internazionali, aperto nel 2010.",
+      url: 'https://tokyo-haneda.com/en/',
+      lat: 35.5443,
+      lng: 139.7686,
+    },
+    {
       id: 'shinagawa-station',
       name: 'Stazione di Shinagawa',
       category: 'info',
@@ -584,15 +595,29 @@
     {
       date: '2027-04-07',
       title: 'Da Haneda a Hiroshima',
-      notes: "Spedite le valigie grandi dall'aeroporto all'hotel con il **takkyūbin** (banchi Yamato/JAL ABC agli arrivi del Terminal 3): arrivano la sera dopo, quindi tenete con voi lo stretto necessario per la prima notte. Comprate una carta IC (Suica o ICOCA) per treni locali, tram e bus.",
-      start: {
-        title: 'Aeroporto di Haneda (Terminal 3)',
-        lat: 35.5443,
-        lng: 139.7686,
-        time: '08:30',
-        notes: "L'Aeroporto Internazionale di Tokyo, noto come aeroporto di Haneda (HND), si trova a Ōta, 15 km a sud della stazione di Tokyo. Il Terminal 3 è quello dei voli internazionali, aperto nel 2010.",
-      },
       stops: [
+        {
+          id: 'd1-haneda', time: '08:00', placeId: 'haneda-t3', title: 'Arrivi del Terminal 3', durationMin: 45,
+          notes: 'Dopo immigrazione e dogana, prima di scendere alla stazione Keikyū.',
+          tasks: [
+            {
+              title: 'Comprare la Welcome Suica',
+              price: 2000,
+              url: 'https://www.jreast.co.jp/multi/en/welcomesuica/',
+              notes: "La carta IC per turisti (senza deposito, valida 28 giorni) da usare su treni locali, tram, bus e nei konbini. Funziona anche a Hiroshima, dove la carta locale è la ICOCA. Il prezzo è la ricarica iniziale.",
+            },
+            {
+              title: 'Attivare la SIM dati',
+              price: 3000,
+              notes: "Una eSIM comprata online prima di partire si attiva appena atterrati; altrimenti ci sono distributori e banchi di SIM prepagate nella hall degli arrivi.",
+            },
+            {
+              title: "Spedire le valigie all'hotel",
+              price: 2500,
+              notes: "**Takkyūbin** dai banchi Yamato/JAL ABC agli arrivi: le valigie arrivano la sera dopo, quindi tenete con voi lo stretto necessario per la prima notte. Prezzo a valigia.",
+            },
+          ],
+        },
         {
           id: 'd1-shinagawa', time: '09:05', placeId: 'shinagawa-station', durationMin: 25,
           travel: { mode: 'train', line: 'Keikyū Airport Line', durationMin: 20, price: 330 },
@@ -750,9 +775,7 @@
         },
       ],
       end: {
-        title: 'Aeroporto di Haneda (Terminal 3)',
-        lat: 35.5443,
-        lng: 139.7686,
+        placeId: 'haneda-t3',
         time: '14:15',
         travel: { mode: 'train', line: 'Keikyū Airport Line', durationMin: 20, price: 330 },
         notes: 'Per un volo internazionale serale: check-in almeno 3 ore prima. Al Terminal 3 c\'è la passeggiata Edo Market Place per gli ultimi acquisti.',

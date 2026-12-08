@@ -34,6 +34,7 @@ function ByCategory() {
   const days = trip.days.map((day) => dayCost(day, trip))
   const rows: [MessageKey, number][] = [
     ['budget.category.activities', days.reduce((sum, day) => sum + day.stops, 0)],
+    ['budget.category.tasks', days.reduce((sum, day) => sum + day.tasks, 0)],
     ['budget.category.travel', days.reduce((sum, day) => sum + day.travel, 0)],
     ['budget.category.accommodations', cost.accommodations],
     ['budget.category.transports', cost.transports],
@@ -84,7 +85,9 @@ function ByDay() {
               </div>
               <Bar ratio={max > 0 ? cost.total / max : 0} />
               <div className={styles.detail}>
-                {t('budget.dayStops', { amount: money(cost.stops) })} · {t('budget.dayTravel', { amount: money(cost.travel) })}
+                {t('budget.dayStops', { amount: money(cost.stops) })}
+                {cost.tasks > 0 && ` · ${t('budget.dayTasks', { amount: money(cost.tasks) })}`}
+                {' · '}{t('budget.dayTravel', { amount: money(cost.travel) })}
               </div>
             </Link>
           </li>

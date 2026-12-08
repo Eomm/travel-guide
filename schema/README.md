@@ -11,7 +11,7 @@ See `trips/hiroshima-sample/trip.json5` for a complete example.
 | `schemaVersion` | Always `1` for now |
 | `trip` | Title, dates, `timezone` (IANA), `currency` (ISO 4217, used by every price), optional `convertCurrency`, content `language` |
 | `places[]` | Places catalog. Places not used by any stop form the wishlist |
-| `days[]` | `date`, optional `start` point, ordered `stops[]`, optional `end` point. A stop references a place (`placeId`) or is a free `title`; `travel` describes how to get there from the previous stop (or from `start`); `bookedId` links it to a reservation |
+| `days[]` | `date`, optional `start` point, ordered `stops[]`, optional `end` point. A stop references a place (`placeId`) or is a free `title`; `travel` describes how to get there from the previous stop (or from `start`); `bookedId` links it to a reservation; `tasks` lists things to do there (see below) |
 | `logistics` | `accommodations[]`, `transports[]` (flights, trains, passes), `reservations[]` |
 | `resources[]` | Reference material (maps, documents), listed in the Resources tab. `type` says the kind of resource; `placeIds` links it to places (see below) |
 
@@ -32,6 +32,21 @@ resources: [
     placeIds: ['shinagawa-station'],
   },
 ],
+```
+
+Tasks of a stop:
+- `tasks[]` are small things to do during a stop that are not stops of their own: buy a transport card, get a SIM,
+  send the luggage to the hotel. Each one has a `title` and optional `price`, `url` (http(s)) and `notes` (Markdown).
+- The itinerary lists them under the stop with their prices; there is no "done" state.
+
+```json5
+{
+  id: 'd1-haneda', time: '08:00', placeId: 'haneda-t3', durationMin: 45,
+  tasks: [
+    { title: 'Buy a Welcome Suica', price: 2000, url: 'https://www.jreast.co.jp/multi/en/welcomesuica/' },
+    { title: 'Activate the data SIM', price: 3000, notes: 'An eSIM bought before leaving works on landing.' },
+  ],
+},
 ```
 
 Start and end of a day:
@@ -94,10 +109,13 @@ so the browser doesn't compile the schema) are generated from `trip.schema.json`
 ## Budget rules
 
 Stop cost = price of the reservation in `bookedId` if it has one, else the stop `price`, else the place `price`.
+Task cost = Σ `price` of the stop `tasks` (a task without a price is free); it is added to the stop cost, not
+replaced by it, and shown as its own category ("Tasks").
 
-Trip total = Σ stop cost + Σ `travel.price` + Σ accommodation price + Σ transport price
+Trip total = Σ stop cost + Σ task cost + Σ `travel.price` + Σ accommodation price + Σ transport price
 + Σ price of reservations not referenced by any stop.
-Per-day totals use the stops and travel of that day, `end.travel.price` included (it is part of the trip total too).
+Per-day totals use the stops, tasks and travel of that day, `end.travel.price` included (it is part of the trip total too).
+A stop with an unknown cost is listed among the missing prices, unless it has tasks (its cost is in them).
 
 ## POI converter
 
