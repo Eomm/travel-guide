@@ -44,7 +44,8 @@ It runs the same checks as the build after every change, links each problem to i
 downloads `trip.json`: put it in `trips/<slug>/` (in place of `trip.json5`, if any; JSON5 comments are lost)
 and push to publish.
 
-- **Settings**: title, dates, timezone, currency (and the rough conversion), language, cover.
+- **Settings**: title, dates, timezone, currency (and the rough conversion), number of travelers, language, cover.
+  With more than one traveler, every price field has a "per person / for the whole group" choice next to it.
 - **Days**: the itinerary, day by day. Add a day, then its stops: pick a place of the catalog or create one on
   the spot, and say how to get from one stop to the next. Drag the stops (by the handle, a long press on touch,
   or the keyboard) within a day, to another day, or to and from the wishlist. A day can start and end at an

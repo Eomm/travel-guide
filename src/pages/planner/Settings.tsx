@@ -63,6 +63,8 @@ export default function Settings() {
               : undefined}
             placeholder="170" value={convert?.oneEquals} onChange={(oneEquals) => setConvert({ oneEquals })} />
         </Row>
+        <NumberField path="trip.travelers" integer label={t('planner.field.travelers')} hint={t('planner.hint.travelers')}
+          placeholder="1" value={settings.travelers} onChange={set('travelers')} />
       </Group>
 
       <Group title={t('planner.group.language')}>

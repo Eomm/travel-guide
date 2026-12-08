@@ -13,6 +13,7 @@
     timezone: 'Asia/Tokyo',
     currency: 'JPY',
     convertCurrency: { currency: 'EUR', oneEquals: 170 }, // 1 € ≈ 170 ¥
+    travelers: 2, // prices are per person, except those with priceFor: 'group'
     language: 'it',
   },
 
@@ -665,7 +666,7 @@
           travel: { mode: 'tram', line: 'Hiroden linea 2 o 6 fino a Hiroshima Station', durationMin: 35, price: 240, notes: 'Poi 10 minuti a piedi. Arrivate un\'ora prima per il bento allo stadio.' },
         },
       ],
-      end: { accommodationId: 'rihga-royal', time: '22:00', travel: { mode: 'taxi', durationMin: 15, price: 1800 } },
+      end: { accommodationId: 'rihga-royal', time: '22:00', travel: { mode: 'taxi', durationMin: 15, price: 1800, priceFor: 'group' } },
     },
     {
       date: '2027-04-09',
@@ -792,6 +793,7 @@
         checkIn: '2027-04-07T15:00',
         checkOut: '2027-04-09T11:00',
         price: 36000,
+        priceFor: 'group',
         url: 'https://www.rihga-hiroshima.co.jp/',
         notes: 'A 5 minuti a piedi dal Genbaku Dome. Prezzo per due notti, camera doppia.',
         lat: 34.3963,
@@ -804,6 +806,7 @@
         checkIn: '2027-04-09T15:00',
         checkOut: '2027-04-10T10:00',
         price: 52000,
+        priceFor: 'group',
         url: 'https://www.iwaso.com/',
         notes: 'Ryokan storico (1854) all\'ingresso del parco di Momijidani. Cena kaiseki e colazione incluse; onsen.',
         lat: 34.2936,
@@ -816,6 +819,7 @@
         checkIn: '2027-04-10T15:00',
         checkOut: '2027-04-13T11:00',
         price: 48000,
+        priceFor: 'group',
         url: 'https://www.hgh.co.jp/',
         notes: 'Collegato alla stazione (uscita Shinkansen): comodo per le gite di giornata e per la partenza.',
         lat: 34.3985,
@@ -833,7 +837,7 @@
         arrival: '2027-04-07T13:26',
         price: 19440,
         url: 'https://smart-ex.jp/en/',
-        notes: 'Posto riservato, carrozza 8, fila 12 posto E. Non coperto dal JR Pass senza supplemento Nozomi.',
+        notes: 'Posti riservati, carrozza 8, fila 12 posti D ed E. Non coperto dal JR Pass senza supplemento Nozomi.',
       },
       {
         id: 'shinkansen-back',
@@ -845,14 +849,14 @@
         arrival: '2027-04-13T13:25',
         price: 19440,
         url: 'https://smart-ex.jp/en/',
-        notes: 'Posto riservato, carrozza 7, fila 9 posto A.',
+        notes: 'Posti riservati, carrozza 7, fila 9 posti A e B.',
       },
       { id: 'icoca', type: 'pass', title: 'Carta ICOCA (ricarica)', validFrom: '2027-04-07', validTo: '2027-04-13', price: 2000, notes: 'Cauzione 500 yen rimborsabile; vale su treni locali, tram, bus e traghetti.' },
     ],
     reservations: [
       { id: 'res-museum', title: 'Biglietto museo', placeId: 'peace-museum', date: '2027-04-08', time: '09:00', price: 200 },
       {
-        id: 'res-carp', title: 'Partita degli Hiroshima Toyo Carp', placeId: 'mazda-stadium', date: '2027-04-08', time: '18:00', partySize: 1, price: 3800,
+        id: 'res-carp', title: 'Partita degli Hiroshima Toyo Carp', placeId: 'mazda-stadium', date: '2027-04-08', time: '18:00', partySize: 2, price: 3800,
         notes: 'Settore esterno destro, quello dei tifosi dei Carp: portate qualcosa di rosso.',
       },
     ],

@@ -93,9 +93,17 @@
     },
     "price": {
       "title": "Price",
-      "description": "Amount in trip.currency.",
+      "description": "Amount in trip.currency, per person unless the object sets priceFor: \"group\" (see trip.travelers).",
       "type": "number",
       "minimum": 0
+    },
+    "priceFor": {
+      "title": "PriceFor",
+      "description": "Who the price is for: one person (the default) or the whole group of trip.travelers, e.g. a hotel room or a taxi. The budget divides group prices by trip.travelers.",
+      "enum": [
+        "person",
+        "group"
+      ]
     },
     "durationMin": {
       "title": "DurationMin",
@@ -196,6 +204,11 @@
             }
           },
           "additionalProperties": false
+        },
+        "travelers": {
+          "description": "How many people the trip is for. Prices are per person; prices with priceFor: \"group\" are split among them. Defaults to 1.",
+          "type": "integer",
+          "minimum": 1
         },
         "language": {
           "description": "Language of the trip content. Also the default UI language when it is it or en.",
@@ -405,6 +418,9 @@
           "description": "Typical cost (entrance ticket, average meal) as a number. Used when a stop has no price of its own.",
           "$ref": "#/$defs/price"
         },
+        "priceFor": {
+          "$ref": "#/$defs/priceFor"
+        },
         "priceInfo": {
           "description": "Price details as text, e.g. 'adults 630 yen, students 210 yen, children free'.",
           "type": "string"
@@ -458,6 +474,9 @@
         },
         "price": {
           "$ref": "#/$defs/price"
+        },
+        "priceFor": {
+          "$ref": "#/$defs/priceFor"
         },
         "line": {
           "description": "Line / service name, e.g. JR Sanyo Line.",
@@ -620,6 +639,9 @@
           "description": "Cost of this stop. Ignored when bookedId points to a reservation with a price; otherwise overrides places[].price.",
           "$ref": "#/$defs/price"
         },
+        "priceFor": {
+          "$ref": "#/$defs/priceFor"
+        },
         "travel": {
           "$ref": "#/$defs/travel"
         },
@@ -660,6 +682,9 @@
         "price": {
           "description": "Cost of the task, added to the day and trip totals.",
           "$ref": "#/$defs/price"
+        },
+        "priceFor": {
+          "$ref": "#/$defs/priceFor"
         },
         "url": {
           "description": "Where to read more or buy online.",
@@ -762,8 +787,11 @@
           ]
         },
         "price": {
-          "description": "Total price of the stay.",
+          "description": "Price of the whole stay. Usually for the room, so set priceFor: \"group\".",
           "$ref": "#/$defs/price"
+        },
+        "priceFor": {
+          "$ref": "#/$defs/priceFor"
         },
         "url": {
           "$ref": "#/$defs/url"
@@ -833,6 +861,9 @@
         "price": {
           "$ref": "#/$defs/price"
         },
+        "priceFor": {
+          "$ref": "#/$defs/priceFor"
+        },
         "url": {
           "$ref": "#/$defs/url"
         },
@@ -876,6 +907,9 @@
         },
         "price": {
           "$ref": "#/$defs/price"
+        },
+        "priceFor": {
+          "$ref": "#/$defs/priceFor"
         },
         "url": {
           "$ref": "#/$defs/url"

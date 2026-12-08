@@ -1,19 +1,38 @@
-// Budget rules from schema/README.md ("Budget rules"). All amounts are in trip.currency.
+// Budget rules from schema/README.md ("Budget rules"). All amounts are in trip.currency and, unless a name says
+// otherwise, per person: a price with `priceFor: 'group'` is divided by `trip.travelers`.
 import { dayEndPoint, stopPoint } from './points.ts'
-import type { Day, Stop, Travel, Trip } from './trip.gen.ts'
+import type { Day, PriceFor, Stop, Travel, Trip } from './trip.gen.ts'
 
-/** Price of the booked reservation, else the stop price, else the place price; undefined when unknown. */
-export function stopCost(stop: Stop, trip: Trip): number | undefined {
-  const reservation = trip.logistics?.reservations?.find((r) => r.id === stop.bookedId)
-  if (reservation?.price !== undefined) return reservation.price
-  if (stop.price !== undefined) return stop.price
-  return trip.places.find((p) => p.id === stop.placeId)?.price
+/** Anything with a price: a place, stop, task, travel leg, accommodation, transport or reservation. */
+export interface Priced {
+  price?: number
+  priceFor?: PriceFor
 }
+
+/** How many people the trip is for (`trip.travelers`, default 1). */
+export const travelers = (trip: Trip): number => trip.trip.travelers ?? 1
+
+/** The price of `item` for one person; undefined when it has no price. */
+export function perPerson(item: Priced | undefined, trip: Trip): number | undefined {
+  if (item?.price === undefined) return undefined
+  return item.priceFor === 'group' ? item.price / travelers(trip) : item.price
+}
+
+/** The priced item that sets the stop cost: the booked reservation, else the stop, else its place. */
+export function stopPriced(stop: Stop, trip: Trip): Priced | undefined {
+  const reservation = trip.logistics?.reservations?.find((r) => r.id === stop.bookedId)
+  if (reservation?.price !== undefined) return reservation
+  if (stop.price !== undefined) return stop
+  return trip.places.find((p) => p.id === stop.placeId)
+}
+
+/** Per person: price of the booked reservation, else the stop price, else the place price; undefined when unknown. */
+export const stopCost = (stop: Stop, trip: Trip): number | undefined => perPerson(stopPriced(stop, trip), trip)
 
 const sum = (values: (number | undefined)[]) => values.reduce<number>((total, value) => total + (value ?? 0), 0)
 
-/** Sum of the prices of the stop tasks; tasks without a price count as free. */
-export const tasksCost = (stop: Stop): number => sum((stop.tasks ?? []).map((task) => task.price))
+/** Per person: sum of the prices of the stop tasks; tasks without a price count as free. */
+export const tasksCost = (stop: Stop, trip: Trip): number => sum((stop.tasks ?? []).map((task) => perPerson(task, trip)))
 
 export interface DayCost {
   stops: number
@@ -23,11 +42,11 @@ export interface DayCost {
   total: number
 }
 
-/** Stops, their tasks and travel of one day, including the travel to the end of the day. */
+/** Per person: stops, their tasks and travel of one day, including the travel to the end of the day. */
 export function dayCost(day: Day, trip: Trip): DayCost {
   const stops = sum(day.stops.map((stop) => stopCost(stop, trip)))
-  const tasks = sum(day.stops.map(tasksCost))
-  const travel = sum([...day.stops.map((stop) => stop.travel?.price), day.end?.travel?.price])
+  const tasks = sum(day.stops.map((stop) => tasksCost(stop, trip)))
+  const travel = sum([...day.stops.map((stop) => stop.travel), day.end?.travel].map((leg) => perPerson(leg, trip)))
   return { stops, tasks, travel, total: stops + tasks + travel }
 }
 
@@ -40,14 +59,15 @@ export interface TripCost {
   total: number
 }
 
+/** Per person; multiply by `travelers(trip)` for the whole group. */
 export function tripCost(trip: Trip): TripCost {
   const { accommodations = [], transports = [], reservations = [] } = trip.logistics ?? {}
   const booked = new Set(trip.days.flatMap((day) => day.stops.map((stop) => stop.bookedId)))
   const cost = {
     days: sum(trip.days.map((day) => dayCost(day, trip).total)),
-    accommodations: sum(accommodations.map((a) => a.price)),
-    transports: sum(transports.map((t) => t.price)),
-    reservations: sum(reservations.filter((r) => !booked.has(r.id)).map((r) => r.price)),
+    accommodations: sum(accommodations.map((a) => perPerson(a, trip))),
+    transports: sum(transports.map((t) => perPerson(t, trip))),
+    reservations: sum(reservations.filter((r) => !booked.has(r.id)).map((r) => perPerson(r, trip))),
   }
   return { ...cost, total: cost.days + cost.accommodations + cost.transports + cost.reservations }
 }

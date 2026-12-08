@@ -9,7 +9,7 @@ See `trips/hiroshima-sample/trip.json5` for a complete example.
 | Key | Content |
 | --- | --- |
 | `schemaVersion` | Always `1` for now |
-| `trip` | Title, dates, `timezone` (IANA), `currency` (ISO 4217, used by every price), optional `convertCurrency`, content `language` |
+| `trip` | Title, dates, `timezone` (IANA), `currency` (ISO 4217, used by every price), optional `convertCurrency`, `travelers` (how many people, default 1), content `language` |
 | `places[]` | Places catalog. Places not used by any stop form the wishlist |
 | `days[]` | `date`, optional `start` point, ordered `stops[]`, optional `end` point. A stop references a place (`placeId`) or is a free `title`; `travel` describes how to get there from the previous stop (or from `start`); `bookedId` links it to a reservation; `tasks` lists things to do there (see below) |
 | `logistics` | `accommodations[]`, `transports[]` (flights, trains, passes), `reservations[]` |
@@ -59,7 +59,20 @@ Start and end of a day:
 Conventions:
 - All ids are strings (`"5173"`, `"peace-museum"`).
 - Dates `YYYY-MM-DD`, times `HH:MM`, date-times `YYYY-MM-DDTHH:MM` (local, in `trip.timezone`).
-- Prices are plain numbers in `trip.currency`.
+- Prices are plain numbers in `trip.currency`, **per person**. A price for the whole group (a hotel room, a taxi,
+  a booking for two) sets `priceFor: 'group'` next to it and is split among `trip.travelers`: copy the amount
+  from the booking as it is. Any object with a `price` (place, stop, task, travel, accommodation, transport,
+  reservation) can set it; `priceFor: 'person'` is the default. One estimate per person is enough: put the
+  differences (students, children) in `priceInfo`.
+
+  ```json5
+  trip: { /* … */ travelers: 2 },
+  // a double room for the whole stay: 24000 per person
+  accommodations: [{ id: 'granvia', name: 'Hotel Granvia', checkIn: '…', checkOut: '…', price: 48000, priceFor: 'group' }],
+  // a taxi for both: 900 per person; a train ticket, per person
+  end: { accommodationId: 'granvia', travel: { mode: 'taxi', price: 1800, priceFor: 'group' } },
+  travel: { mode: 'train', price: 330 },
+  ```
 - `convertCurrency: { currency: 'EUR', oneEquals: 170 }` means 1 € = 170 ¥; prices are shown as `1700 ¥ (≈ 10 €)`.
 - Unknown keys are rejected to catch typos. Use an `x-` prefix (e.g. `x-source`) for custom data.
 - Audio: a file (`src`), or a text to read (`script`, optional `voice: 'female' | 'male'`) that `npm run audio`
@@ -108,7 +121,13 @@ so the browser doesn't compile the schema) are generated from `trip.schema.json`
 
 ## Budget rules
 
-Stop cost = price of the reservation in `bookedId` if it has one, else the stop `price`, else the place `price`.
+Every amount is per person: a price with `priceFor: 'group'` counts as `price / trip.travelers`.
+The budget page shows the per-person total and, for more than one traveler, the group total (per person ×
+`travelers`); the day and logistics totals are per person too. A single group price is shown per person, followed
+by the group amount (`24.000 ¥ a persona (48.000 ¥ per 2)`).
+
+Stop cost = price of the reservation in `bookedId` if it has one, else the stop `price`, else the place `price`,
+each with its own `priceFor`.
 Task cost = Σ `price` of the stop `tasks` (a task without a price is free); it is added to the stop cost, not
 replaced by it, and shown as its own category ("Tasks").
 

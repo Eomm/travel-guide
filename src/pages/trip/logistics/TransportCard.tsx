@@ -8,7 +8,7 @@ import {
   TicketIcon,
   TrainIcon,
 } from '../../../components/icons.tsx'
-import Price from '../../../components/Price.tsx'
+import { ItemPrice } from '../../../components/Price.tsx'
 import { useI18n } from '../../../i18n/i18n.ts'
 import { countDays, formatDate, formatDateRange, formatDuration, formatLocalDateTime } from '../../../model/format.ts'
 import type { Transport } from '../../../model/trip.gen.ts'
@@ -81,7 +81,7 @@ export default function TransportCard({ transport: tr }: { transport: Transport 
       )}
       {tr.price !== undefined && (
         <Fact label={t('logistics.price')}>
-          <Price amount={tr.price} />
+          <ItemPrice item={tr} />
         </Fact>
       )}
     </Card>

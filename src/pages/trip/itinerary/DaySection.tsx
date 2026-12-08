@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { FlagIcon, PlacesIcon, RouteIcon } from '../../../components/icons.tsx'
 import Price from '../../../components/Price.tsx'
+import { perPersonLabel } from '../../../components/price-label.ts'
 import { useTrip } from '../../../data/trip-context.ts'
 import { useI18n } from '../../../i18n/i18n.ts'
 import { dayCost } from '../../../model/budget.ts'
@@ -90,7 +91,7 @@ function DayRecap({ day, legs }: { day: Day; legs: Segment[] }) {
           <dd>{day.stops.length}</dd>
         </div>
         <div>
-          <dt>{t('itinerary.dayTotal')}</dt>
+          <dt>{perPersonLabel('itinerary.dayTotal', trip, t)}</dt>
           <dd>
             <Price amount={dayCost(day, trip).total} />
           </dd>

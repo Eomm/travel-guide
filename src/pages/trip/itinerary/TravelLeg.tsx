@@ -1,4 +1,4 @@
-import Price from '../../../components/Price.tsx'
+import { ItemPrice } from '../../../components/Price.tsx'
 import { modeIcons } from '../../../components/travel-icons.ts'
 import { useI18n } from '../../../i18n/i18n.ts'
 import { formatDuration } from '../../../model/format.ts'
@@ -29,7 +29,7 @@ export default function TravelLeg({ leg }: { leg: Segment }) {
             {travel.line && <span>{travel.line}</span>}
             {travel.durationMin !== undefined && <span>{formatDuration(travel.durationMin, lang)}</span>}
             {distance && <span>{kmText(distance, lang, t)}</span>}
-            {travel.price !== undefined && <Price amount={travel.price} />}
+            <ItemPrice item={travel} />
           </p>
         )}
         {travel?.notes && <p className={styles.notes}>{travel.notes}</p>}

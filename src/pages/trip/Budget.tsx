@@ -1,8 +1,9 @@
 import { Link } from 'react-router'
 import Price from '../../components/Price.tsx'
+import { perPersonLabel } from '../../components/price-label.ts'
 import { useTrip } from '../../data/trip-context.ts'
 import { useI18n, type Lang, type MessageKey } from '../../i18n/i18n.ts'
-import { dayCost, missingPrices, tripCost } from '../../model/budget.ts'
+import { dayCost, missingPrices, travelers, tripCost } from '../../model/budget.ts'
 import { countDays, formatDate, formatPrice, locale } from '../../model/format.ts'
 import type { Trip } from '../../model/trip.gen.ts'
 import Bar from './budget/Bar.tsx'
@@ -17,12 +18,19 @@ function Total() {
   const { total } = tripCost(trip)
   const price = formatPrice(total, trip.trip, lang)
   const perDay = total / countDays(trip.trip.startDate, trip.trip.endDate)
+  const count = travelers(trip)
+  const group = formatPrice(total * count, trip.trip, lang)
   return (
     <section className={styles.total}>
-      <h2 className={styles.totalLabel}>{t('budget.total')}</h2>
+      <h2 className={styles.totalLabel}>{perPersonLabel('budget.total', trip, t)}</h2>
       <p className={styles.totalAmount}>{price.main}</p>
       {price.converted && <p className={styles.totalConverted}>{price.converted}</p>}
       {total > 0 && <p className={styles.perDay}>{t('budget.perDay', { amount: formatPrice(perDay, trip.trip, lang).main })}</p>}
+      {total > 0 && count > 1 && (
+        <p className={styles.perDay}>
+          {t('budget.groupTotal', { amount: [group.main, group.converted].filter(Boolean).join(' '), count })}
+        </p>
+      )}
     </section>
   )
 }
@@ -141,6 +149,7 @@ function Note() {
     <p className={styles.note}>
       {t('budget.currencyNote', { currency })}
       {rateText && ` ${t('budget.rateNote', { rate: rateText })}`}
+      {travelers(trip) > 1 && ` ${t('budget.perPersonNote', { count: travelers(trip) })}`}
     </p>
   )
 }

@@ -6,6 +6,8 @@ export const en: Messages = {
   'common.loading': 'Loading…',
   'common.comingSoon': 'Coming soon.',
   'common.language': 'Language',
+  'price.groupShare': 'per person ({total} for {count})',
+  'price.perPerson': '{label} per person',
 
   // place categories (free strings: only these are translated)
   'category.see': 'Sights',
@@ -194,6 +196,7 @@ export const en: Messages = {
   'budget.title': 'Budget',
   'budget.total': 'Trip total',
   'budget.perDay': '{amount} per day on average',
+  'budget.groupTotal': '{amount} in all for {count} people',
   'budget.empty': 'No prices yet.',
   'budget.byCategory': 'By category',
   'budget.category.activities': 'Activities',
@@ -221,6 +224,7 @@ export const en: Messages = {
   'budget.mode.flight': 'Flight',
   'budget.mode.other': 'Travel',
   'budget.currencyNote': 'Amounts in {currency}.',
+  'budget.perPersonNote': 'Every amount is per person: prices for the whole group are divided by {count}.',
   'budget.rateNote': 'Rough conversion at a fixed rate: {rate}.',
 
   // not found
@@ -303,6 +307,11 @@ export const en: Messages = {
   'planner.hint.timezone': 'Where the trip happens: every date and time of the trip is local to it.',
   'planner.hint.currency': 'Every price of the trip is in this currency.',
   'planner.hint.oneEquals': 'How many {to} make 1 {from}.',
+  'planner.field.travelers': 'Travelers',
+  'planner.hint.travelers': 'How many people the trip is for. Prices are per person; prices for the whole group (a room, a taxi) are split among the travelers in the budget.',
+  'planner.field.priceFor': 'The price is',
+  'planner.priceFor.person': 'Per person',
+  'planner.priceFor.group': 'For the whole group ({count})',
   'planner.hint.language': 'The language you write the trip in, e.g. it, en, ja.',
   'planner.noDays': 'No days yet: add the first day, then its stops.',
   'planner.addDay': 'Add a day',

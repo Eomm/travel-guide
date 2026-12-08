@@ -4,6 +4,7 @@ import { setField } from '../../../model/edit.ts'
 import type { Travel } from '../../../model/trip.gen.ts'
 import { usePlanner } from '../../../planner/planner.ts'
 import { NumberField, Row, SelectField, TextField } from '../form/Fields.tsx'
+import PriceForField from '../form/PriceForField.tsx'
 
 interface Props {
   /** Issue path of the travel, e.g. `days[0].stops[1].travel`. */
@@ -36,9 +37,10 @@ export default function TravelFields({ path, modeLabel, value: travel, onChange 
           <Row>
             <NumberField path={at('price')} label={t('planner.leg.price', { currency: trip.trip.currency })}
               value={travel.price} onChange={set('price')} />
-            <TextField path={at('line')} label={t('planner.leg.line')} placeholder="JR Sanyo Line"
-              value={travel.line} onChange={set('line')} />
+            <PriceForField path={at('priceFor')} value={travel.priceFor} onChange={set('priceFor')} />
           </Row>
+          <TextField path={at('line')} label={t('planner.leg.line')} placeholder="JR Sanyo Line"
+            value={travel.line} onChange={set('line')} />
           <TextField path={at('notes')} label={t('planner.leg.notes')} rows={2} value={travel.notes} onChange={set('notes')} />
         </>
       )}

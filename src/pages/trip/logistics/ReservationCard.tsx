@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import { BookingIcon } from '../../../components/icons.tsx'
-import Price from '../../../components/Price.tsx'
+import { ItemPrice } from '../../../components/Price.tsx'
 import { useTrip } from '../../../data/trip-context.ts'
 import { useI18n } from '../../../i18n/i18n.ts'
 import { formatLocalDateTime } from '../../../model/format.ts'
@@ -48,7 +48,7 @@ export default function ReservationCard({ reservation: r }: { reservation: Reser
       {r.partySize !== undefined && <Fact label={t('logistics.partySize')}>{r.partySize}</Fact>}
       {r.price !== undefined && (
         <Fact label={t('logistics.price')}>
-          <Price amount={r.price} />
+          <ItemPrice item={r} />
         </Fact>
       )}
     </Card>

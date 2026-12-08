@@ -4,7 +4,8 @@ import { setField } from '../../../model/edit.ts'
 import type { Task } from '../../../model/trip.gen.ts'
 import { usePlanner } from '../../../planner/planner.ts'
 import { fieldId } from './fields.ts'
-import { IssueList, NumberField, TextField } from './Fields.tsx'
+import { IssueList, NumberField, Row, TextField } from './Fields.tsx'
+import PriceForField from './PriceForField.tsx'
 import styles from './Fields.module.css'
 
 interface Props {
@@ -35,8 +36,11 @@ export default function StopTasks({ path, value = [], onChange }: Props) {
           <div key={i} id={fieldId(`${path}[${i}]`)} tabIndex={-1} className={styles.item}>
             <IssueList path={`${path}[${i}]`} />
             <TextField path={at('title')} label={t('planner.task.title')} required value={task.title} onChange={set('title')} />
-            <NumberField path={at('price')} label={t('planner.task.price', { currency: trip.trip.currency })}
-              value={task.price} onChange={set('price')} />
+            <Row>
+              <NumberField path={at('price')} label={t('planner.task.price', { currency: trip.trip.currency })}
+                value={task.price} onChange={set('price')} />
+              <PriceForField path={at('priceFor')} value={task.priceFor} onChange={set('priceFor')} />
+            </Row>
             <TextField path={at('url')} type="url" label={t('planner.task.url')} placeholder="https://" value={task.url}
               onChange={set('url')} />
             <TextField path={at('notes')} label={t('planner.task.notes')} hint={t('planner.hint.markdown')} rows={2}

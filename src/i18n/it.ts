@@ -5,6 +5,8 @@ export const it = {
   'common.loading': 'Caricamento…',
   'common.comingSoon': 'In arrivo.',
   'common.language': 'Lingua',
+  'price.groupShare': 'a persona ({total} per {count})',
+  'price.perPerson': '{label} a persona',
 
   // place categories (free strings: only these are translated)
   'category.see': 'Da vedere',
@@ -193,6 +195,7 @@ export const it = {
   'budget.title': 'Budget',
   'budget.total': 'Totale del viaggio',
   'budget.perDay': '{amount} al giorno in media',
+  'budget.groupTotal': '{amount} in tutto per {count} persone',
   'budget.empty': 'Nessun prezzo inserito.',
   'budget.byCategory': 'Per categoria',
   'budget.category.activities': 'Attività',
@@ -220,6 +223,7 @@ export const it = {
   'budget.mode.flight': 'Volo',
   'budget.mode.other': 'Spostamento',
   'budget.currencyNote': 'Importi in {currency}.',
+  'budget.perPersonNote': 'Tutti gli importi sono a persona: i prezzi per tutto il gruppo sono divisi per {count}.',
   'budget.rateNote': 'Conversione indicativa a cambio fisso: {rate}.',
 
   // not found
@@ -302,6 +306,11 @@ export const it = {
   'planner.hint.timezone': 'Dove si svolge il viaggio: tutte le date e gli orari del viaggio sono locali.',
   'planner.hint.currency': 'Tutti i prezzi del viaggio sono in questa valuta.',
   'planner.hint.oneEquals': 'Quanti {to} fanno 1 {from}.',
+  'planner.field.travelers': 'Viaggiatori',
+  'planner.hint.travelers': 'Quante persone fanno il viaggio. I prezzi sono a persona; quelli per tutto il gruppo (una camera, un taxi) sono divisi tra i viaggiatori nel budget.',
+  'planner.field.priceFor': 'Il prezzo è',
+  'planner.priceFor.person': 'A persona',
+  'planner.priceFor.group': 'Per tutto il gruppo ({count})',
   'planner.hint.language': 'La lingua in cui scrivi il viaggio, es. it, en, ja.',
   'planner.noDays': 'Ancora nessun giorno: aggiungi il primo giorno, poi le sue tappe.',
   'planner.addDay': 'Aggiungi un giorno',

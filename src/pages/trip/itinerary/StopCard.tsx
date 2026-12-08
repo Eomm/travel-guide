@@ -2,11 +2,11 @@ import { Link } from 'react-router'
 import { playerTrack } from '../../../audio/audio.ts'
 import { PlayButton } from '../../../components/audio/AudioControls.tsx'
 import { HeadphonesIcon, PlacesIcon, WarningIcon } from '../../../components/icons.tsx'
-import Price from '../../../components/Price.tsx'
+import { ItemPrice } from '../../../components/Price.tsx'
 import ResourceLink from '../../../components/ResourceLink.tsx'
 import { useTrip } from '../../../data/trip-context.ts'
 import { type I18n, useI18n } from '../../../i18n/i18n.ts'
-import { stopCost } from '../../../model/budget.ts'
+import { stopPriced } from '../../../model/budget.ts'
 import { formatDuration } from '../../../model/format.ts'
 import { type HoursProblem, hoursProblem } from '../../../model/hours.ts'
 import { placeUrl } from '../../../model/maps.ts'
@@ -56,7 +56,7 @@ export default function StopCard({ stop, point, date, id, highlighted, number, o
   const { lang, t } = useI18n()
   const place = trip.places.find((p) => p.id === stop.placeId)
   const reservation = trip.logistics?.reservations?.find((r) => r.id === stop.bookedId)
-  const cost = stopCost(stop, trip)
+  const priced = stopPriced(stop, trip)
   const maps = placeUrl(point)
   const hours = place?.openingHours && hoursProblem(place.openingHours, date, stop.time, stop.durationMin)
   // the audio of the stop itself; the place tracks are on the place page, linked below
@@ -86,10 +86,10 @@ export default function StopCard({ stop, point, date, id, highlighted, number, o
           {place.description}
         </p>
       )}
-      {(stop.durationMin !== undefined || cost !== undefined) && (
+      {(stop.durationMin !== undefined || priced?.price !== undefined) && (
         <p className={styles.meta}>
           {stop.durationMin !== undefined && <span>{formatDuration(stop.durationMin, lang)}</span>}
-          {cost !== undefined && <Price amount={cost} />}
+          {priced && <ItemPrice item={priced} />}
         </p>
       )}
       {hours && <HoursWarning problem={hours} />}
@@ -108,7 +108,7 @@ export default function StopCard({ stop, point, date, id, highlighted, number, o
               <li key={i} className={styles.task}>
                 <p className={styles.taskLine}>
                   {task.url ? <a href={task.url} target="_blank" rel="noreferrer">{task.title}</a> : task.title}
-                  {task.price !== undefined && <Price amount={task.price} />}
+                  <ItemPrice item={task} />
                 </p>
                 {task.notes && <p className={styles.notes}>{task.notes}</p>}
               </li>

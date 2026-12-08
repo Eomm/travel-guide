@@ -6,7 +6,7 @@ import { PlayButton, SeekBar } from '../../components/audio/AudioControls.tsx'
 import { BackIcon, GlobeIcon, PhoneIcon, PlacesIcon, TicketIcon } from '../../components/icons.tsx'
 import PlaceBadges from '../../components/PlaceBadges.tsx'
 import ResourceLink from '../../components/ResourceLink.tsx'
-import Price from '../../components/Price.tsx'
+import { ItemPrice } from '../../components/Price.tsx'
 import Stars from '../../components/Stars.tsx'
 import { useTrip } from '../../data/trip-context.ts'
 import { resolveResource } from '../../data/trips.ts'
@@ -201,7 +201,7 @@ export default function PlaceDetail() {
         <Section title={t('places.price')}>
           {place.price !== undefined && (
             <p>
-              <Price amount={place.price} />
+              <ItemPrice item={place} />
             </p>
           )}
           {place.priceInfo && <p className={styles.muted}>{place.priceInfo}</p>}

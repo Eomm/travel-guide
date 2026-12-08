@@ -27,6 +27,10 @@ export type Resource = string
 export type Id = string
 export type Url = string
 /**
+ * Who the price is for: one person (the default) or the whole group of trip.travelers, e.g. a hotel room or a taxi. The budget divides group prices by trip.travelers.
+ */
+export type PriceFor = 'person' | 'group'
+/**
  * BCP 47 language tag, e.g. it, en, ja, en-GB.
  */
 export type Language = string
@@ -39,7 +43,7 @@ export type LocalTime = string
  */
 export type DurationMin = number
 /**
- * Amount in trip.currency.
+ * Amount in trip.currency, per person unless the object sets priceFor: "group" (see trip.travelers).
  */
 export type Price = number
 /**
@@ -94,6 +98,10 @@ export interface TripSettings {
      */
     oneEquals: number
   }
+  /**
+   * How many people the trip is for. Prices are per person; prices with priceFor: "group" are split among them. Defaults to 1.
+   */
+  travelers?: number
   /**
    * Language of the trip content. Also the default UI language when it is it or en.
    */
@@ -158,6 +166,7 @@ export interface Place {
    * Typical cost (entrance ticket, average meal) as a number. Used when a stop has no price of its own.
    */
   price?: Price
+  priceFor?: PriceFor
   /**
    * Price details as text, e.g. 'adults 630 yen, students 210 yen, children free'.
    */
@@ -259,6 +268,7 @@ export interface Stop {
    * Cost of this stop. Ignored when bookedId points to a reservation with a price; otherwise overrides places[].price.
    */
   price?: Price
+  priceFor?: PriceFor
   travel?: Travel
   audio?: AudioTrack[]
   /**
@@ -285,6 +295,7 @@ export interface Travel {
    */
   distanceKm?: number
   price?: Price
+  priceFor?: PriceFor
   /**
    * Line / service name, e.g. JR Sanyo Line.
    */
@@ -300,6 +311,7 @@ export interface Task {
    * Cost of the task, added to the day and trip totals.
    */
   price?: Price
+  priceFor?: PriceFor
   /**
    * Where to read more or buy online.
    */
@@ -353,9 +365,10 @@ export interface Accommodation {
   checkIn: LocalDate | LocalDateTime
   checkOut: LocalDate | LocalDateTime
   /**
-   * Total price of the stay.
+   * Price of the whole stay. Usually for the room, so set priceFor: "group".
    */
   price?: Price
+  priceFor?: PriceFor
   url?: Url
   notes?: MarkdownText
   lat?: number
@@ -384,6 +397,7 @@ export interface Transport {
    */
   validTo?: LocalDate
   price?: Price
+  priceFor?: PriceFor
   url?: Url
   notes?: MarkdownText
   /**
@@ -399,6 +413,7 @@ export interface Reservation {
   time?: LocalTime
   partySize?: number
   price?: Price
+  priceFor?: PriceFor
   url?: Url
   notes?: MarkdownText
   /**

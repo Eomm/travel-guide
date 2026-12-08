@@ -9,6 +9,7 @@ import { categoryLabel, knownCategories, placeCategories } from '../../../model/
 import type { Place } from '../../../model/trip.gen.ts'
 import { usePlanner } from '../../../planner/planner.ts'
 import { NumberField, Row, SelectField, TextField } from '../form/Fields.tsx'
+import PriceForField from '../form/PriceForField.tsx'
 import styles from '../form/Fields.module.css'
 import type { IssueLocationState } from '../PlannerBar.tsx'
 import { useGoogleCoordinates } from './google-place.ts'
@@ -73,8 +74,9 @@ export default function PlaceFields({ index }: { index: number }) {
       <Row>
         <NumberField path={path('price')} label={t('planner.place.price', { currency: trip.trip.currency })}
           hint={t('planner.hint.placePrice')} value={place.price} onChange={set('price')} />
-        <TextField path={path('priceInfo')} label={t('planner.place.priceInfo')} value={place.priceInfo} onChange={set('priceInfo')} />
+        <PriceForField path={path('priceFor')} value={place.priceFor} onChange={set('priceFor')} />
       </Row>
+      <TextField path={path('priceInfo')} label={t('planner.place.priceInfo')} value={place.priceInfo} onChange={set('priceInfo')} />
       <TextField path={path('notes')} label={t('planner.place.notes')} hint={t('planner.hint.markdown')} rows={3}
         value={place.notes} onChange={set('notes')} />
       <button type="button" className={styles.more} aria-expanded={more} onClick={() => setMore(!more)}>

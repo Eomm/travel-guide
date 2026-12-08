@@ -6,6 +6,7 @@ import type { Transport } from '../../../model/trip.gen.ts'
 import { usePlanner } from '../../../planner/planner.ts'
 import { timezoneSuggestions } from '../../../planner/suggestions.ts'
 import { DateTimeField, NumberField, Row, SelectField, TextField } from '../form/Fields.tsx'
+import PriceForField from '../form/PriceForField.tsx'
 import { useGoogleCoordinates } from '../places/google-place.ts'
 import { itemKey } from './keys.ts'
 
@@ -37,8 +38,11 @@ export function AccommodationFields({ index }: { index: number }) {
         required value={item.checkIn} onChange={set('checkIn')} />
       <DateTimeField path={path('checkOut')} label={t('logistics.checkOut')} timeLabel={t('planner.logistics.checkOutTime')}
         required value={item.checkOut} onChange={set('checkOut')} />
-      <NumberField path={path('price')} label={t('planner.logistics.stayPrice', { currency: trip.trip.currency })}
-        value={item.price} onChange={set('price')} />
+      <Row>
+        <NumberField path={path('price')} label={t('planner.logistics.stayPrice', { currency: trip.trip.currency })}
+          value={item.price} onChange={set('price')} />
+        <PriceForField path={path('priceFor')} value={item.priceFor} onChange={set('priceFor')} />
+      </Row>
       <SelectField path={path('placeId')} label={t('planner.logistics.place')} hint={t('planner.hint.accommodationPlace')}
         empty={t('planner.logistics.noPlace')} options={places} value={item.placeId} onChange={set('placeId')} />
       <TextField path={path('address')} label={t('planner.place.address')} value={item.address} onChange={set('address')} />
@@ -103,8 +107,11 @@ export function TransportFields({ index }: { index: number }) {
             value={item.arrivalTimezone} onChange={set('arrivalTimezone')} />
         </>
       )}
-      <NumberField path={path('price')} label={t('planner.stop.price', { currency: trip.trip.currency })}
-        value={item.price} onChange={set('price')} />
+      <Row>
+        <NumberField path={path('price')} label={t('planner.stop.price', { currency: trip.trip.currency })}
+          value={item.price} onChange={set('price')} />
+        <PriceForField path={path('priceFor')} value={item.priceFor} onChange={set('priceFor')} />
+      </Row>
       <TextField path={path('url')} type="url" label={t('planner.place.url')} placeholder="https://" value={item.url} onChange={set('url')} />
       <TextField path={path('notes')} label={t('planner.place.notes')} rows={3} value={item.notes} onChange={set('notes')} />
     </>
@@ -130,6 +137,7 @@ export function ReservationFields({ index }: { index: number }) {
         <NumberField path={path('price')} label={t('planner.stop.price', { currency: trip.trip.currency })}
           value={item.price} onChange={set('price')} />
       </Row>
+      <PriceForField path={path('priceFor')} value={item.priceFor} onChange={set('priceFor')} />
       <TextField path={path('url')} type="url" label={t('planner.place.url')} placeholder="https://" value={item.url} onChange={set('url')} />
       <TextField path={path('notes')} label={t('planner.place.notes')} rows={3} value={item.notes} onChange={set('notes')} />
       <p>

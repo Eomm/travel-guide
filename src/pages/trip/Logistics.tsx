@@ -1,4 +1,5 @@
 import Price from '../../components/Price.tsx'
+import { perPersonLabel } from '../../components/price-label.ts'
 import { useTrip } from '../../data/trip-context.ts'
 import { useI18n, type MessageKey } from '../../i18n/i18n.ts'
 import { tripCost } from '../../model/budget.ts'
@@ -54,7 +55,7 @@ export default function Logistics() {
           ))}
         </ul>
         <p className={styles.subtotal}>
-          <span>{t('logistics.subtotal')}</span>
+          <span>{perPersonLabel('logistics.subtotal', trip, t)}</span>
           <strong>
             <Price amount={subtotal} />
           </strong>

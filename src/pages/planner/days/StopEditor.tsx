@@ -12,6 +12,7 @@ import { fieldId } from '../form/fields.ts'
 import AudioTracks from '../form/AudioTracks.tsx'
 import StopTasks from '../form/StopTasks.tsx'
 import { IssueList, NumberField, Row, SelectField, TextField } from '../form/Fields.tsx'
+import PriceForField from '../form/PriceForField.tsx'
 import PlaceFields from '../places/PlaceFields.tsx'
 import styles from './Days.module.css'
 import { stopDragId } from './dnd.ts'
@@ -90,10 +91,13 @@ export default function StopEditor({ dayIndex, stopIndex, leg }: { dayIndex: num
               <NumberField path={path('durationMin')} integer label={t('planner.stop.duration')} value={stop.durationMin}
                 onChange={set('durationMin')} />
             </Row>
-            <NumberField path={path('price')} label={t('planner.stop.price', { currency: trip.trip.currency })}
-              hint={place?.price !== undefined ? t('planner.hint.stopPrice', { price: place.price }) : undefined}
-              placeholder={place?.price !== undefined ? String(place.price) : undefined}
-              value={stop.price} onChange={set('price')} />
+            <Row>
+              <NumberField path={path('price')} label={t('planner.stop.price', { currency: trip.trip.currency })}
+                hint={place?.price !== undefined ? t('planner.hint.stopPrice', { price: place.price }) : undefined}
+                placeholder={place?.price !== undefined ? String(place.price) : undefined}
+                value={stop.price} onChange={set('price')} />
+              <PriceForField path={path('priceFor')} value={stop.priceFor} onChange={set('priceFor')} />
+            </Row>
             <TextField path={path('title')} label={t('planner.stop.title')}
               hint={t(place ? 'planner.hint.stopTitle' : 'planner.hint.stopTitleFree')} value={stop.title} onChange={set('title')} />
             <SelectField path={path('bookedId')} label={t('planner.stop.reservation')} empty={t('planner.stop.notBooked')}

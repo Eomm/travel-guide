@@ -7,6 +7,8 @@ export const ja: Messages = {
   'common.loading': '読み込み中…',
   'common.comingSoon': '準備中です。',
   'common.language': '言語',
+  'price.groupShare': '1人あたり（{count}人で{total}）',
+  'price.perPerson': '{label}（1人あたり）',
 
   // place categories (free strings: only these are translated)
   'category.see': '観光',
@@ -195,6 +197,7 @@ export const ja: Messages = {
   'budget.title': '予算',
   'budget.total': '旅行の合計',
   'budget.perDay': '1日平均{amount}',
+  'budget.groupTotal': '{count}人で合計{amount}',
   'budget.empty': '料金が入力されていません。',
   'budget.byCategory': 'カテゴリー別',
   'budget.category.activities': 'アクティビティ',
@@ -222,6 +225,7 @@ export const ja: Messages = {
   'budget.mode.flight': '飛行機',
   'budget.mode.other': '移動',
   'budget.currencyNote': '金額は{currency}です。',
+  'budget.perPersonNote': '金額はすべて1人あたりです。グループ全体の料金は{count}で割っています。',
   'budget.rateNote': '固定レートによる目安の換算: {rate}。',
 
   // not found
@@ -304,6 +308,11 @@ export const ja: Messages = {
   'planner.hint.timezone': '旅行先：旅行の日付と時刻はすべて現地時間です。',
   'planner.hint.currency': '旅行のすべての価格はこの通貨です。',
   'planner.hint.oneEquals': '1 {from} が何 {to} になるか。',
+  'planner.field.travelers': '人数',
+  'planner.hint.travelers': '旅行の人数。料金は1人あたりです。グループ全体の料金（部屋、タクシーなど）は予算で人数で割られます。',
+  'planner.field.priceFor': '料金の対象',
+  'planner.priceFor.person': '1人あたり',
+  'planner.priceFor.group': 'グループ全体（{count}人）',
   'planner.hint.language': '旅行を書く言語（例：it、en、ja）。',
   'planner.noDays': 'まだ日程がありません。最初の日を追加してから、立ち寄り先を追加してください。',
   'planner.addDay': '日を追加',
