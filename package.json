@@ -17,6 +17,7 @@
     "audio": "node scripts/generate-audio.ts",
     "android:sync": "BASE_PATH=/ npm run build && cap sync android",
     "android:apk": "npm run android:sync && cd android && ./gradlew assembleDebug",
+    "android:apk:docker": "npm run android:sync && docker build -q --platform linux/amd64 -t travel-guide-android docker/android && docker run --rm --platform linux/amd64 -v \"$PWD\":/work -v travel-guide-gradle:/root/.gradle -v travel-guide-android-home:/root/.android travel-guide-android",
     "android:open": "cap open android",
     "android:icons": "node scripts/android-icons.ts"
   },

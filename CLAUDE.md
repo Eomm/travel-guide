@@ -19,12 +19,37 @@ npm run typecheck    # tsc -b (app + scripts)
 npm run check:trips  # schema + semantic checks on every trips/*/trip.json5; exit 1 on errors
 npm run gen          # regenerate src/model/trip.gen.ts and validate-trip.gen.js from the schema
 npm run audio -- --dry-run [--trip <slug>] [--limit N]   # TTS audio guides via local Ollama
-npm run android:apk  # local build with base / → Capacitor android/ → debug APK (needs Android SDK + JDK 21)
+npm run android:apk:docker  # Android debug APK, built in Docker (no Android SDK/JDK needed)
+npm run android:apk         # the same with a local Android SDK + JDK 21
+npm run android:icons       # launcher icons + splash screens from assets/icon-*.svg (rsvg-convert, ImageMagick)
 ```
 
+## Android app and private trips
+
 `trips/private-*/` is git-ignored: private trips exist only locally and reach the phone through the Android
-app (Capacitor, `capacitor.config.json`, `android/`), never GitHub Pages. See README "Private trips and the
-Android app".
+app, never GitHub Pages. The app is Capacitor (`capacitor.config.json`, native project `android/`, plugin
+`@capacitor/app` for the back button in `src/native/back-button.ts`, loaded only when
+`Capacitor.isNativePlatform()`). It wraps a local build of the site with every trip in `trips/`, private ones
+included. See README "Private trips and the Android app".
+
+Build and install (this machine has no Android SDK or JDK: use Docker):
+
+1. `npm run android:apk:docker`: `android:sync` (`BASE_PATH=/ npm run build` + `cap sync android`), then builds
+   the image of `docker/android/Dockerfile` (`linux/amd64`, emulated on Apple silicon) and runs
+   `./gradlew assembleDebug` in it with the repo on `/work` and two named volumes: `travel-guide-gradle`
+   (cache) and `travel-guide-android-home` (the debug signing key). Output:
+   `android/app/build/outputs/apk/debug/app-debug.apk`. Gradle's "Couldn't poll for events" stack trace is noise.
+2. `adb devices -l` must show the phone as `device` (`unauthorized`: the user accepts the prompt on the phone,
+   then `adb kill-server`). `adb install -r android/app/build/outputs/apk/debug/app-debug.apk`.
+3. Launch: `adb shell monkey -p io.github.eomm.travelguide -c android.intent.category.LAUNCHER 1`; check with
+   `adb exec-out screencap -p > /tmp/screen.png`, `adb shell input tap|keyevent KEYCODE_BACK`, and the
+   `Capacitor` lines of `adb logcat -d`. A locked screen ignores input: ask the user to unlock it.
+
+Never delete the `travel-guide-android-home` volume and never mix Docker and Android Studio builds: an APK signed
+with another key fails with `INSTALL_FAILED_UPDATE_INCOMPATIBLE`, and uninstalling to fix it deletes the app's
+data (Planner drafts), so ask the user first. Never build the APK in CI or commit it (`*.apk` and the copied site
+`android/app/src/main/assets/public` are git-ignored): its trips are plain JSON. After changing
+`assets/icon-*.svg` run `npm run android:icons` and commit the generated `android/app/src/main/res` files.
 
 There is no test suite: verification is `lint`, `typecheck`, `check:trips` and `build` (CI runs lint, a
 generated-files-up-to-date check, and build). Google Maps needs `VITE_GMAPS_KEY` / `VITE_GMAPS_MAP_ID` in

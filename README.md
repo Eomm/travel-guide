@@ -15,7 +15,7 @@ npm run typecheck  # type-check only (app and scripts)
 npm run check:trips  # validate trips/*/trip.json5 (schema + checks, see schema/README.md)
 npm run gen        # regenerate the trip types and validator after a schema change
 npm run audio      # generate the text-to-speech audio guides (see Audio guides)
-npm run android:apk  # build the Android app with every local trip (see Android app)
+npm run android:apk:docker  # build the Android app with every local trip (see Private trips and the Android app)
 ```
 
 The app is served under `/travel-guide/` by default; set `BASE_PATH` to build for a different base path.
@@ -170,23 +170,35 @@ The Android app ([Capacitor](https://capacitorjs.com/), configured in `capacitor
 works offline (except the maps). Nothing is uploaded anywhere: the APK is built on your computer and installed
 on your phone by hand.
 
-Requirements: [Android Studio](https://developer.android.com/studio)
-(Android SDK and its bundled JDK 21; outside Android Studio set `JAVA_HOME` to a JDK 21 and `ANDROID_HOME` to
-the SDK).
+The APK can be built in two ways:
+
+- **with Docker** (nothing else to install): `npm run android:apk:docker` builds the image of
+  `docker/android/Dockerfile` (JDK 21 and the Android SDK command-line tools, `linux/amd64`, emulated on Apple
+  silicon; the first build takes a few minutes, then it is cached) and runs Gradle in it on the repository;
+- **with [Android Studio](https://developer.android.com/studio)** (Android SDK and its bundled JDK 21; outside
+  Android Studio set `JAVA_HOME` to a JDK 21 and `ANDROID_HOME` to the SDK): `npm run android:apk`, or
+  `npm run android:open` to run it on a device or an emulator from Android Studio.
 
 ```sh
-npm run android:sync   # build the site with base / and copy it into android/
-npm run android:apk    # android:sync, then build android/app/build/outputs/apk/debug/app-debug.apk
-npm run android:open   # open android/ in Android Studio (run on a device or an emulator from there)
-npm run android:icons  # render the launcher icons and splash screens from assets/*.svg (librsvg, ImageMagick)
+npm run android:sync        # build the site with base / and copy it into android/
+npm run android:apk:docker  # android:sync, then build the APK with Docker
+npm run android:apk         # android:sync, then build the APK with the local Android SDK
+npm run android:open        # open android/ in Android Studio
+npm run android:icons       # render the launcher icons and splash screens from assets/*.svg (librsvg, ImageMagick)
 ```
 
-To install the APK, enable the developer options and USB debugging on the phone and run
-`adb install -r android/app/build/outputs/apk/debug/app-debug.apk`, or copy the file to the phone and open it
-(allow installing unknown apps). After changing a trip, rebuild and reinstall: the app keeps its data
-(Planner drafts included) across updates. An update must be signed with the same key: the debug APK is signed
-with `~/.android/debug.keystore` of the computer that builds it, so keep building on the same computer (or copy
-that file); with another key Android refuses the update, and uninstalling the app deletes its data.
+Both write `android/app/build/outputs/apk/debug/app-debug.apk`. To install it, enable the developer options and
+USB debugging on the phone, connect it, accept the "Allow USB debugging?" prompt and run
+`adb install -r android/app/build/outputs/apk/debug/app-debug.apk` (`adb`: `brew install --cask
+android-platform-tools`; if the phone stays `unauthorized` in `adb devices`, run `adb kill-server` and accept the
+prompt again); or copy the file to the phone and open it (allow installing unknown apps). After changing a trip,
+rebuild and reinstall: the app keeps its data (Planner drafts included) across updates.
+
+An update must be signed with the same key as the installed app, otherwise Android refuses it
+(`INSTALL_FAILED_UPDATE_INCOMPATIBLE`) and the only way out is uninstalling, which deletes the app's data. The
+debug APK is signed with the debug key of where it is built: `~/.android/debug.keystore` with Android Studio, the
+`travel-guide-android-home` Docker volume with Docker (created on the first build; do not delete it). So always
+build the same way on the same computer.
 
 The Android back button/gesture goes back like the browser's back, and closes the app where there is nothing
 to go back to (`src/native/back-button.ts`, loaded only in the app). The icon is drawn in
