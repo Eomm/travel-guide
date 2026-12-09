@@ -147,3 +147,6 @@ vite.config.ts.timestamp-*
 
 # Turbo Repo
 .turbo
+
+# Private trips: never committed, only in local builds (e.g. the Android app)
+trips/private-*/

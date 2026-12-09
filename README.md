@@ -15,6 +15,7 @@ npm run typecheck  # type-check only (app and scripts)
 npm run check:trips  # validate trips/*/trip.json5 (schema + checks, see schema/README.md)
 npm run gen        # regenerate the trip types and validator after a schema change
 npm run audio      # generate the text-to-speech audio guides (see Audio guides)
+npm run android:apk  # build the Android app with every local trip (see Android app)
 ```
 
 The app is served under `/travel-guide/` by default; set `BASE_PATH` to build for a different base path.
@@ -141,8 +142,8 @@ To create them, in the [Google Cloud console](https://console.cloud.google.com/)
 
 The key ends up in the public JavaScript bundle, so restrict it:
 
-- **Application restrictions**: websites, only `http://localhost:5173/*`, `http://localhost:4173/*` and the
-  GitHub Pages site (`https://<user>.github.io/*`);
+- **Application restrictions**: websites, only `http://localhost:5173/*`, `http://localhost:4173/*`, the
+  GitHub Pages site (`https://<user>.github.io/*`) and, for the Android app, `https://localhost/*`;
 - **API restrictions**: only Maps JavaScript API, Routes API and Places API (New). An API must be both enabled
   in the project (step 2) and allowed here: otherwise Google refuses its requests as blocked;
 - **Quotas**: set a low daily limit on these APIs (e.g. a few hundred requests a day) and a budget alert.
@@ -157,6 +158,37 @@ Routes are requested once per leg and cached in `sessionStorage`, so browsing da
 Without a key (e.g. a build from a fork) there is no map at all; offline, or when the Maps script or a route
 fails (e.g. quota exceeded), the page shows a short note or falls back to straight lines, and the walking
 distances stay estimated (`≈`) unless set by hand in the trip.
+
+## Private trips and the Android app
+
+A trip in a folder named `trips/private-<name>/` is git-ignored: it is never committed, so it is never in the
+public repository nor on GitHub Pages (the deploy builds from the repository). It is a normal trip for
+everything that runs locally: `npm run dev`, `npm run check:trips`, `npm run audio` and the Android app.
+
+The Android app ([Capacitor](https://capacitorjs.com/), configured in `capacitor.config.json`, native project in
+`android/`) wraps a local build of the site, so it carries every trip in `trips/`, private ones included, and
+works offline (except the maps). Nothing is uploaded anywhere: the APK is built on your computer and installed
+on your phone by hand.
+
+Requirements: Node.js >= 24 (the Capacitor CLI) and [Android Studio](https://developer.android.com/studio)
+(Android SDK and its bundled JDK 21; outside Android Studio set `JAVA_HOME` to a JDK 21 and `ANDROID_HOME` to
+the SDK).
+
+```sh
+npm run android:sync   # build the site with base / and copy it into android/
+npm run android:apk    # android:sync, then build android/app/build/outputs/apk/debug/app-debug.apk
+npm run android:open   # open android/ in Android Studio (run on a device or an emulator from there)
+```
+
+To install the APK, enable the developer options and USB debugging on the phone and run
+`adb install -r android/app/build/outputs/apk/debug/app-debug.apk`, or copy the file to the phone and open it
+(allow installing unknown apps). After changing a trip, rebuild and reinstall: the app keeps its data
+(Planner drafts included) across updates.
+
+The app is served from `https://localhost/` inside the phone's WebView: for the maps, allow
+`https://localhost/*` on the Google Maps key (see Google Maps); the `VITE_GMAPS_*` variables are read from
+`.env.local` at build time. The built site copied into `android/` is git-ignored, and so is the APK: build it
+locally, never in CI, and do not share it, since its trips are plain JSON inside (an APK is a zip file).
 
 ## Deploy
 

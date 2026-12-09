@@ -19,7 +19,12 @@ npm run typecheck    # tsc -b (app + scripts)
 npm run check:trips  # schema + semantic checks on every trips/*/trip.json5; exit 1 on errors
 npm run gen          # regenerate src/model/trip.gen.ts and validate-trip.gen.js from the schema
 npm run audio -- --dry-run [--trip <slug>] [--limit N]   # TTS audio guides via local Ollama
+npm run android:apk  # local build with base / → Capacitor android/ → debug APK (needs Android SDK + JDK 21)
 ```
+
+`trips/private-*/` is git-ignored: private trips exist only locally and reach the phone through the Android
+app (Capacitor, `capacitor.config.json`, `android/`), never GitHub Pages. See README "Private trips and the
+Android app".
 
 There is no test suite: verification is `lint`, `typecheck`, `check:trips` and `build` (CI runs lint, a
 generated-files-up-to-date check, and build). Google Maps needs `VITE_GMAPS_KEY` / `VITE_GMAPS_MAP_ID` in
