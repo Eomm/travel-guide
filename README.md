@@ -3,7 +3,7 @@ A personal travel guide as a static website
 
 ## Development
 
-Requirements: Node.js >= 22.18 (see `.nvmrc`); scripts in `scripts/` run with Node's built-in TypeScript support.
+Requirements: Node.js >= 24 (see `.nvmrc`); scripts in `scripts/` run with Node's built-in TypeScript support.
 
 ```sh
 npm install
@@ -170,7 +170,7 @@ The Android app ([Capacitor](https://capacitorjs.com/), configured in `capacitor
 works offline (except the maps). Nothing is uploaded anywhere: the APK is built on your computer and installed
 on your phone by hand.
 
-Requirements: Node.js >= 24 (the Capacitor CLI) and [Android Studio](https://developer.android.com/studio)
+Requirements: [Android Studio](https://developer.android.com/studio)
 (Android SDK and its bundled JDK 21; outside Android Studio set `JAVA_HOME` to a JDK 21 and `ANDROID_HOME` to
 the SDK).
 

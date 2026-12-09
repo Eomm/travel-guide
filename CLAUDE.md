@@ -8,7 +8,7 @@ them before changing trip data, the schema, the Planner, audio or maps.
 
 ## Commands
 
-Node >= 22.18 (`.nvmrc`). Scripts in `scripts/` are `.ts` run directly by Node's built-in type stripping (no tsx/ts-node),
+Node >= 24 (`.nvmrc`). Scripts in `scripts/` are `.ts` run directly by Node's built-in type stripping (no tsx/ts-node),
 so they can only use erasable TypeScript syntax and must import with explicit `.ts` extensions.
 
 ```sh
