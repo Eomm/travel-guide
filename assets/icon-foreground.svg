@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- everything inside the adaptive-icon safe zone (a circle of radius ~340 around the center) -->
+  <g transform="translate(0 30)">
+    <!-- folded map: three panels -->
+    <g stroke="#0a4aa3" stroke-opacity="0.15" stroke-width="4" stroke-linejoin="round">
+      <polygon points="262,352 429,312 429,672 262,712" fill="#ffffff"/>
+      <polygon points="429,312 595,352 595,712 429,672" fill="#dbe8fb"/>
+      <polygon points="595,352 762,312 762,672 595,712" fill="#ffffff"/>
+    </g>
+    <!-- dotted route to the pin -->
+    <path d="M318 628 C 380 560, 470 640, 520 560 S 600 470, 660 470" fill="none" stroke="#0b63ce"
+      stroke-width="16" stroke-linecap="round" stroke-dasharray="1 34"/>
+    <circle cx="318" cy="628" r="18" fill="#0b63ce"/>
+    <!-- pin -->
+    <ellipse cx="660" cy="510" rx="34" ry="10" fill="#0a4aa3" opacity="0.25"/>
+    <path d="M660 505 C 622 458 585 432 585 385 A 75 75 0 1 1 735 385 C 735 432 698 458 660 505 Z"
+      fill="#ff6b57"/>
+    <circle cx="660" cy="383" r="28" fill="#ffffff"/>
+  </g>
+</svg>

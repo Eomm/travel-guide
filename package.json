@@ -17,9 +17,12 @@
     "audio": "node scripts/generate-audio.ts",
     "android:sync": "BASE_PATH=/ npm run build && cap sync android",
     "android:apk": "npm run android:sync && cd android && ./gradlew assembleDebug",
-    "android:open": "cap open android"
+    "android:open": "cap open android",
+    "android:icons": "node scripts/android-icons.ts"
   },
   "dependencies": {
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/core": "^9.1.1",
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
@@ -33,7 +36,6 @@
     "@breezystack/lamejs": "^1.2.7",
     "@capacitor/android": "^9.1.1",
     "@capacitor/cli": "^9.1.1",
-    "@capacitor/core": "^9.1.1",
     "@eslint/js": "^10.0.1",
     "@types/node": "^26.6.6",
     "@types/react": "^19.3.0",

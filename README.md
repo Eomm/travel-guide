@@ -178,12 +178,20 @@ the SDK).
 npm run android:sync   # build the site with base / and copy it into android/
 npm run android:apk    # android:sync, then build android/app/build/outputs/apk/debug/app-debug.apk
 npm run android:open   # open android/ in Android Studio (run on a device or an emulator from there)
+npm run android:icons  # render the launcher icons and splash screens from assets/*.svg (librsvg, ImageMagick)
 ```
 
 To install the APK, enable the developer options and USB debugging on the phone and run
 `adb install -r android/app/build/outputs/apk/debug/app-debug.apk`, or copy the file to the phone and open it
 (allow installing unknown apps). After changing a trip, rebuild and reinstall: the app keeps its data
-(Planner drafts included) across updates.
+(Planner drafts included) across updates. An update must be signed with the same key: the debug APK is signed
+with `~/.android/debug.keystore` of the computer that builds it, so keep building on the same computer (or copy
+that file); with another key Android refuses the update, and uninstalling the app deletes its data.
+
+The Android back button/gesture goes back like the browser's back, and closes the app where there is nothing
+to go back to (`src/native/back-button.ts`, loaded only in the app). The icon is drawn in
+`assets/icon-background.svg` and `assets/icon-foreground.svg` (the layers of Android's adaptive icon: keep the
+artwork inside the central circle, the launcher crops the rest).
 
 The app is served from `https://localhost/` inside the phone's WebView: for the maps, allow
 `https://localhost/*` on the Google Maps key (see Google Maps); the `VITE_GMAPS_*` variables are read from
