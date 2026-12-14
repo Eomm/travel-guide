@@ -627,8 +627,9 @@
         {
           id: 'd1-hiroshima', time: '13:30', placeId: 'hiroshima-station', durationMin: 20,
           travel: {
-            mode: 'train', line: "Tōkaidō + San'yō Shinkansen (Nozomi)", durationMin: 232, price: 0,
-            notes: 'Biglietto e posto riservato in Logistica. Sedete dal lato E (a destra) per vedere il Fuji.',
+            // the ticket is a transport of the logistics: its price is counted there
+            mode: 'train', line: "Tōkaidō + San'yō Shinkansen (Nozomi)", durationMin: 232, transportId: 'shinkansen-out',
+            notes: 'Sedete dal lato E (a destra) per vedere il Fuji.',
           },
         },
         { id: 'd1-shukkeien', time: '14:15', placeId: 'shukkeien', durationMin: 75, travel: { mode: 'walk', durationMin: 15, distanceKm: 1.2 } },
@@ -648,7 +649,8 @@
     {
       date: '2027-04-08',
       title: 'Parco della Pace e Carp',
-      start: { accommodationId: 'rihga-royal', time: '08:00' },
+      // no place: the day starts from the accommodation of the previous night, at 08:00
+      start: { time: '08:00' },
       stops: [
         { id: 'd2-dome', time: '08:10', placeId: 'genbaku-dome', durationMin: 25, travel: { mode: 'walk', durationMin: 6, distanceKm: 0.4 } },
         { id: 'd2-children', time: '08:40', placeId: 'children-peace-monument', durationMin: 15, travel: { mode: 'walk', durationMin: 4, distanceKm: 0.2 } },
@@ -671,8 +673,8 @@
     {
       date: '2027-04-09',
       title: 'Miyajima',
-      notes: "Lasciate le valigie alla reception del ryokan appena arrivati sull'isola: il check-in è dalle 15:00. Sul traghetto si paga la tassa di soggiorno di Miyajima (100 yen).",
-      start: { accommodationId: 'rihga-royal', time: '07:30' },
+      notes: "Lasciate le valigie alla reception del ryokan appena arrivati sull'isola: il check-in è dalle **15:00**.\n\nDa avere con sé:\n- 100 yen a testa per la tassa di soggiorno di Miyajima, si paga sul traghetto;\n- scarpe comode per il monte Misen;\n- un ricambio per la notte, se le valigie restano a Hiroshima.",
+      start: { time: '07:30' },
       stops: [
         {
           id: 'd3-shrine', time: '09:00', placeId: 'itsukushima', durationMin: 90,
@@ -719,7 +721,7 @@
     {
       date: '2027-04-11',
       title: 'Onomichi',
-      start: { accommodationId: 'granvia', time: '08:00' },
+      start: { time: '08:00' },
       stops: [
         {
           id: 'd5-park', time: '10:00', placeId: 'senkoji-park', durationMin: 45,
@@ -747,7 +749,7 @@
     {
       date: '2027-04-12',
       title: 'Kure e la Yamato',
-      start: { accommodationId: 'granvia', time: '09:00' },
+      // no start: the itinerary shows the departure estimated from the first stop (10:00 - 45 min = ≈ 09:15)
       stops: [
         { id: 'd6-yamato', time: '10:00', placeId: 'yamato-museum', durationMin: 150, travel: { mode: 'train', line: 'JR Kure Line (rapido Aki-Rapid)', durationMin: 45, price: 510, notes: 'Poi 5 minuti a piedi dalla stazione di Kure.' } },
         { id: 'd6-kujira', time: '12:45', placeId: 'tetsu-no-kujira', durationMin: 75, travel: { mode: 'walk', durationMin: 3, distanceKm: 0.2 } },
@@ -759,20 +761,24 @@
         {
           id: 'd6-dinner', time: '18:45', placeId: 'hondori', title: "Cena d'addio in centro", durationMin: 120, price: 6000,
           travel: { mode: 'train', line: 'JR Kabe Line + tram Hiroden', durationMin: 35, price: 430 },
-          notes: "Ultima occasione per le ostriche di Hiroshima e il sake di Saijō in un izakaya di Nagarekawa, a est di Hondōri.",
+          notes: "Ultima occasione per le ostriche di Hiroshima e il sake di [Saijō](https://en.wikipedia.org/wiki/Saij%C5%8D,_Hiroshima) in un *izakaya* di Nagarekawa, a est di Hondōri.",
         },
       ],
-      end: { accommodationId: 'granvia', time: '21:30', travel: { mode: 'tram', durationMin: 20, price: 240 } },
+      // no place: the day ends at the accommodation of that night
+      end: { time: '21:30', travel: { mode: 'tram', durationMin: 20, price: 240 } },
     },
     {
       date: '2027-04-13',
       title: 'Ritorno a Haneda',
-      start: { accommodationId: 'granvia', time: '08:30' },
+      start: { time: '08:30' },
       stops: [
         { id: 'd7-souvenir', time: '08:45', placeId: 'hiroshima-station', title: "Ultimi souvenir all'ekie", durationMin: 45, price: 3000, travel: { mode: 'walk', durationMin: 5, distanceKm: 0.3 } },
         {
           id: 'd7-shinagawa', time: '13:30', placeId: 'shinagawa-station', durationMin: 15,
-          travel: { mode: 'train', line: "San'yō + Tōkaidō Shinkansen (Nozomi)", durationMin: 230, price: 0, notes: 'Biglietto e posto riservato in Logistica. Questa volta il Fuji è a sinistra (lato A).' },
+          travel: {
+            mode: 'train', line: "San'yō + Tōkaidō Shinkansen (Nozomi)", durationMin: 230, transportId: 'shinkansen-back',
+            notes: 'Questa volta il Fuji è a sinistra (lato A).',
+          },
         },
       ],
       end: {
