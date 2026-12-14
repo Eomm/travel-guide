@@ -1,5 +1,5 @@
 // Pure changes to a trip, used by the Planner: each returns new objects and leaves the given ones untouched.
-import type { Accommodation, Day, DayEnd, DayStart, Place, Reservation, Stop, Transport, Trip } from './trip.gen.ts'
+import type { Accommodation, Day, DayEnd, DayStart, Place, Reservation, Stop, Transport, Travel, Trip } from './trip.gen.ts'
 
 /** A cleared field leaves the object instead of staying as `key: undefined`. */
 export function withoutUndefined<T extends object>(value: T): T {
@@ -146,7 +146,7 @@ export function updateLogistics<L extends LogisticsList>(
 
 /**
  * Removes an item of a logistics list and the links to it: the bookings of the stops for a reservation,
- * the accommodation of the day starts and ends.
+ * the transport of the travels, the accommodation of the day starts and ends.
  */
 export function removeLogistics(trip: Trip, list: LogisticsList, index: number): Trip {
   const id = listOf(trip, list)[index]?.id
@@ -158,6 +158,15 @@ export function removeLogistics(trip: Trip, list: LogisticsList, index: number):
         ...day,
         stops: day.stops.map((stop) => (stop.bookedId === id ? setField(stop, 'bookedId', undefined) : stop)),
       })),
+    }
+  }
+  if (list === 'transports') {
+    // the travels stay, without the transport
+    const unlink = <T extends { travel?: Travel }>(item: T): T =>
+      item.travel?.transportId === id ? { ...item, travel: setField(item.travel, 'transportId', undefined) } : item
+    return {
+      ...next,
+      days: next.days.map((day) => withoutUndefined({ ...day, stops: day.stops.map(unlink), end: day.end && unlink(day.end) })),
     }
   }
   if (list === 'accommodations') {

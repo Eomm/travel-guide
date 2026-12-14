@@ -10,6 +10,7 @@ import { categoryLabel, comparePlaces, normalizeText, placeCategories, placeUses
 import type { Place } from '../../model/trip.gen.ts'
 import styles from './Places.module.css'
 import PlacesMap from './places/PlacesMap.tsx'
+import Markdown from '../../components/Markdown.tsx'
 
 interface Filters {
   query: string
@@ -49,7 +50,7 @@ function PlaceCard({ place, uses }: { place: Place; uses: PlaceUse[] }) {
           {place.stars !== undefined && <Stars count={place.stars} />}
           <PlaceBadges place={place} />
         </span>
-        {place.description && <span className={styles.description}>{place.description}</span>}
+        {place.description && <Markdown inline links={false} className={styles.description} text={place.description} />}
         {days.length > 0 && (
           <span className={styles.used}>
             {t(days.length === 1 ? 'places.inItinerary.one' : 'places.inItinerary.other', { days: days.join(', ') })}

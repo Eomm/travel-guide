@@ -11,7 +11,7 @@ See `trips/hiroshima-sample/trip.json5` for a complete example.
 | `schemaVersion` | Always `1` for now |
 | `trip` | Title, dates, `timezone` (IANA), `currency` (ISO 4217, used by every price), optional `convertCurrency`, `travelers` (how many people, default 1), content `language` |
 | `places[]` | Places catalog. Places not used by any stop form the wishlist |
-| `days[]` | `date`, optional `start` point, ordered `stops[]`, optional `end` point. A stop references a place (`placeId`) or is a free `title`; `travel` describes how to get there from the previous stop (or from `start`); `bookedId` links it to a reservation; `tasks` lists things to do there (see below) |
+| `days[]` | `date`, optional `start` point, ordered `stops[]`, optional `end` point. A stop references a place (`placeId`) or is a free `title`; `travel` describes how to get there from the previous stop (or from `start`), and `travel.transportId` links it to a transport of the logistics (e.g. a pass); `bookedId` links it to a reservation; `tasks` lists things to do there (see below) |
 | `logistics` | `accommodations[]`, `transports[]` (flights, trains, passes), `reservations[]` |
 | `resources[]` | Reference material (maps, documents), listed in the Resources tab. `type` says the kind of resource; `placeIds` links it to places (see below) |
 
@@ -51,10 +51,34 @@ Tasks of a stop:
 
 Start and end of a day:
 - `start` (place, accommodation or free point with `lat`/`lng`) defaults to the accommodation of the previous night.
+  Its `time` is the planned departure. A `start` with no place, accommodation or point keeps the default place
+  and sets only the `time` and `notes`: `start: { time: '08:00' }` leaves the hotel at 8. Without a `time`, the
+  itinerary shows an estimate (`≈`): the time of the first stop minus the duration of its `travel`.
 - `end` takes the same targets plus an arrival `time` and a `travel` (how to get there from the last stop, or from
   the start when there are no stops). It defaults to the accommodation of that night (check-in date ≤ day date <
   check-out date), else the start of the next day; the last day has no default. It is not shown when it is the
-  same point as the last stop.
+  same point as the last stop. Like `start`, an `end` without a place only sets the `time`, `notes` and `travel`
+  of the default end.
+
+Transports used by the itinerary:
+- `travel.transportId` (a stop's travel, or `end.travel`) points to `logistics.transports[].id`: the pass, train
+  or flight used for that move. The itinerary leg links to the transport, and the transport card in the
+  Logistics tab says in how many moves (and on which days) it is used.
+- The transport price stays in the logistics: the travel `price` is only what is paid on top (e.g. a tram not
+  covered by the pass). A non-walk leg with a transport and no price is not listed among the missing prices.
+
+```json5
+transports: [{ id: 'kansai-pass', type: 'pass', title: 'Kansai-Hiroshima Area Pass', validFrom: '2027-04-03', validTo: '2027-04-07', price: 17000 }],
+// …
+travel: { mode: 'train', line: 'JR Sagano Line', durationMin: 25, transportId: 'kansai-pass' },
+```
+
+Markdown:
+- Text fields (`notes`, `info`, `tip`, `directions`, `transcript`, `trip.description`, resource `description`)
+  accept a small Markdown subset: `**bold**`, `*italic*` or `_italic_`, `` `code` ``, `[text](https://…)` (only
+  http(s) and mailto links), lists (lines starting with `- `, `* ` or `1. `), a blank line between paragraphs and
+  a single newline as a line break. Headings, images and HTML are shown as plain text.
+- The place `description` (one line) accepts the inline part only (bold, italic, code, links).
 
 Conventions:
 - All ids are strings (`"5173"`, `"peace-museum"`).
@@ -91,18 +115,21 @@ When `distanceKm` is missing, the build computes it from the route service, or f
 
 Errors:
 1. `id`s are unique within places, within all stops, within each logistics list, and within resources.
-2. Every `placeId`, `accommodationId`, `bookedId` and resource `placeIds` entry points to an existing item
-   (`start` and `end` included).
+2. Every `placeId`, `accommodationId`, `bookedId`, `travel.transportId` and resource `placeIds` entry points to
+   an existing item (`start` and `end` included).
 3. A reservation is referenced by at most one stop; the stop's day `date` equals the reservation `date`, and
    the stop `time` equals the reservation `time` when set.
 4. Day dates are unique, in order, and inside `trip.startDate`..`trip.endDate`; `endDate >= startDate`.
-5. Stop times within a day are ascending; `end.time`, when set, is not before the last stop time.
+5. Stop times within a day are ascending and not before `start.time`; `end.time`, when set, is not before the
+   last stop time (or `start.time`).
 6. Relative files (`src`, `image`, `cover`, resource `url`) exist in the trip folder.
 
 Warnings:
 - a stop (from `time` for `durationMin`) outside the place's `openingHours.weekly`, or on one of its `closedDates`;
 - a stop on a place whose `status` is not `open`;
-- a stop, `start` or explicit `end` without coordinates (it can't be placed on the map/route).
+- a stop, `start` or explicit `end` without coordinates (it can't be placed on the map/route);
+- a travel whose `transportId` is not valid on that day: outside the pass `validFrom`..`validTo`, else outside the
+  dates of `departure`..`arrival`.
 
 Run them with `npm run check:trips`: it validates every `trips/*/trip.json5` (or `.json`) against the schema,
 runs the checks above and prints the errors and warnings of each trip; it exits with 1 when there is any error.
@@ -134,7 +161,8 @@ replaced by it, and shown as its own category ("Tasks").
 Trip total = Σ stop cost + Σ task cost + Σ `travel.price` + Σ accommodation price + Σ transport price
 + Σ price of reservations not referenced by any stop.
 Per-day totals use the stops, tasks and travel of that day, `end.travel.price` included (it is part of the trip total too).
-A stop with an unknown cost is listed among the missing prices, unless it has tasks (its cost is in them).
+A stop with an unknown cost is listed among the missing prices, unless it has tasks (its cost is in them); so is
+a non-walk leg without a price, unless it uses a transport of the logistics (`transportId`).
 
 ## POI converter
 

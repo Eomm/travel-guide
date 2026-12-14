@@ -1,0 +1,20 @@
+/* Spacing between the blocks of a Markdown text; the container keeps its own class (margins, colors). */
+.markdown > * {
+  margin: 0;
+}
+
+.markdown > * + * {
+  margin-top: var(--space-2);
+}
+
+.markdown ul,
+.markdown ol {
+  padding-left: 1.25em;
+}
+
+.markdown code {
+  padding: 0 0.25em;
+  border-radius: var(--radius-sm);
+  background: var(--color-accent-soft);
+  font-size: 0.9em;
+}

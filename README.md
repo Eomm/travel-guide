@@ -47,12 +47,14 @@ and push to publish.
 - **Settings**: title, dates, timezone, currency (and the rough conversion), number of travelers, language, cover.
   With more than one traveler, every price field has a "per person / for the whole group" choice next to it.
 - **Days**: the itinerary, day by day. Add a day, then its stops: pick a place of the catalog or create one on
-  the spot, and say how to get from one stop to the next. Drag the stops (by the handle, a long press on touch,
-  or the keyboard) within a day, to another day, or to and from the wishlist. A day can start and end at an
-  accommodation, a place or another point. A stop can list tasks, small things to do there (buy an IC card,
+  the spot, and say how to get from one stop to the next (optionally with a transport of the logistics, such as a
+  pass). Drag the stops (by the handle, a long press on touch, or the keyboard) within a day, to another day, or
+  to and from the wishlist. A day can start and end at an accommodation, a place or another point, with a
+  departure / arrival time and notes (also on the default accommodation). A stop can list tasks, small things to do there (buy an IC card,
   get a SIM) with an optional price.
 - **Places**: the catalog, with the wishlist (places in no day), opening hours and audio guides.
-- **Logistics**: accommodations, transports and reservations; a stop picks its reservation from its form.
+- **Logistics**: accommodations, transports and reservations; a stop picks its reservation from its form, a
+  move its transport. A transport lists the moves that use it.
 
 The trip `resources` (the Resources tab) are not edited by the Planner yet: they are kept as they are in the
 export, and deleting a place removes it from the resources linked to it.

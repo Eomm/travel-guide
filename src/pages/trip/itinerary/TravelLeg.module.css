@@ -59,6 +59,22 @@
   color: var(--color-muted);
 }
 
+/* the transport of the logistics used for this move (a pass, a booked train) */
+.transport {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--tap-size);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.transport svg {
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+}
+
 .notes {
   margin: var(--space-1) 0 0;
   white-space: pre-line;

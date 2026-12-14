@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useI18n } from '../../../i18n/i18n.ts'
 import { setField, updateDay, withoutUndefined } from '../../../model/edit.ts'
+import { estimatedDeparture } from '../../../model/points.ts'
 import type { DayEnd, DayStart } from '../../../model/trip.gen.ts'
 import { usePlanner } from '../../../planner/planner.ts'
 import { Group, NumberField, Row, SelectField, TextField } from '../form/Fields.tsx'
@@ -25,6 +26,7 @@ export default function DayPointFields({ dayIndex, which }: { dayIndex: number; 
   const { t } = useI18n()
   const { trip, update } = usePlanner()
   const point: DayEnd | undefined = trip.days[dayIndex][which]
+  const estimate = estimatedDeparture(trip.days[dayIndex])
   // a kind chosen and not filled in yet has no field to tell it
   const [chosen, setChosen] = useState<Kind>()
   const kind = kindOf(point) ?? chosen
@@ -74,7 +76,10 @@ export default function DayPointFields({ dayIndex, which }: { dayIndex: number; 
         </>
       )}
       <TextField path={path('time')} type="time" label={t(which === 'start' ? 'planner.day.startTime' : 'planner.day.endTime')}
+        hint={which === 'start' && estimate ? t('planner.hint.estimatedDeparture', { time: estimate }) : undefined}
         value={point?.time} onChange={set('time')} />
+      <TextField path={path('notes')} label={t('planner.day.pointNotes')} hint={t('planner.hint.markdown')} rows={2}
+        value={point?.notes} onChange={set('notes')} />
       {which === 'end' && (
         <TravelFields path={path('travel')} modeLabel={t('planner.day.endTravel')} value={point?.travel} onChange={set('travel')} />
       )}

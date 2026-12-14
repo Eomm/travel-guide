@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react'
+import { useLocation } from 'react-router'
 import Price from '../../components/Price.tsx'
 import { perPersonLabel } from '../../components/price-label.ts'
 import { useTrip } from '../../data/trip-context.ts'
@@ -11,9 +13,20 @@ import styles from './Logistics.module.css'
 
 type Section = 'accommodations' | 'transports' | 'reservations'
 
+/** Scrolls to the element of the URL hash (e.g. a transport linked from the itinerary) once the page is shown. */
+function useScrollToHash() {
+  const { hash } = useLocation()
+  useEffect(() => {
+    if (hash) document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView({ block: 'start' })
+  }, [hash])
+}
+
 export default function Logistics() {
   const { trip } = useTrip()
   const { t } = useI18n()
+  // the section the chips of the summary filter on; undefined shows them all
+  const [only, setOnly] = useState<Section>()
+  useScrollToHash()
   const logistics = trip.logistics ?? {}
   const accommodations = byTime(logistics.accommodations ?? [], (a) => a.checkIn)
   const transports = byTime(logistics.transports ?? [], (tr) => tr.departure ?? tr.validFrom ?? tr.arrival)
@@ -24,6 +37,7 @@ export default function Logistics() {
     reservations: reservations.length,
   }
   const sections = (Object.keys(counts) as Section[]).filter((section) => counts[section] > 0)
+  const shown = (section: Section) => counts[section] > 0 && (only === undefined || only === section)
 
   if (!sections.length) {
     return (
@@ -45,12 +59,13 @@ export default function Logistics() {
     <>
       <h1>{t('logistics.title')}</h1>
       <section className={styles.summary} aria-label={t('logistics.summary')}>
-        <ul className={styles.counts}>
+        <ul className={styles.counts} aria-label={t('logistics.filter')}>
           {sections.map((section) => (
             <li key={section}>
-              <a href={`#${section}`} className={styles.count}>
+              <button type="button" className={styles.count} aria-pressed={only === section}
+                onClick={() => setOnly(only === section ? undefined : section)}>
                 {countLabel(section)}
-              </a>
+              </button>
             </li>
           ))}
         </ul>
@@ -63,7 +78,7 @@ export default function Logistics() {
         {someBooked && <p className={styles.hint}>{t('logistics.subtotalHint')}</p>}
       </section>
 
-      {accommodations.length > 0 && (
+      {shown('accommodations') && (
         <section id="accommodations" className={styles.section}>
           <h2 className={styles.heading}>{t('logistics.accommodations')}</h2>
           <div className={styles.list}>
@@ -74,7 +89,7 @@ export default function Logistics() {
         </section>
       )}
 
-      {transports.length > 0 && (
+      {shown('transports') && (
         <section id="transports" className={styles.section}>
           <h2 className={styles.heading}>{t('logistics.transports')}</h2>
           <div className={styles.list}>
@@ -85,7 +100,7 @@ export default function Logistics() {
         </section>
       )}
 
-      {reservations.length > 0 && (
+      {shown('reservations') && (
         <section id="reservations" className={styles.section}>
           <h2 className={styles.heading}>{t('logistics.reservations')}</h2>
           <div className={styles.list}>

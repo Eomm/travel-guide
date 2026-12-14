@@ -81,11 +81,13 @@ export interface MissingPrice {
   leg?: Travel['mode']
 }
 
-/** A non-walk leg without a price. */
-const unpricedLeg = (travel?: Travel) => travel && travel.mode !== 'walk' && travel.price === undefined
+/** A non-walk leg without a price, and not on a transport of the logistics (a pass: its price is there). */
+const unpricedLeg = (travel?: Travel) =>
+  travel && travel.mode !== 'walk' && travel.price === undefined && travel.transportId === undefined
 
 /**
- * Unknown costs, so the total is a lower bound: stops without a cost and non-walk legs (end of day too) without a price.
+ * Unknown costs, so the total is a lower bound: stops without a cost and non-walk legs (end of day too) without a price
+ * nor a transport.
  * A stop with tasks is not one: what it costs is in its tasks (a task without a price is free).
  */
 export function missingPrices(trip: Trip): MissingPrice[] {

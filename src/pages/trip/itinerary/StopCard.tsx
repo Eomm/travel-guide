@@ -15,6 +15,7 @@ import type { Point } from '../../../model/points.ts'
 import { placeResources } from '../../../model/resources.ts'
 import type { Stop } from '../../../model/trip.gen.ts'
 import styles from './StopCard.module.css'
+import Markdown from '../../../components/Markdown.tsx'
 
 function hoursText(problem: HoursProblem, t: I18n['t']): string {
   switch (problem.kind) {
@@ -83,7 +84,7 @@ export default function StopCard({ stop, point, date, id, highlighted, number, o
       {(place?.category || place?.description) && (
         <p className={styles.description}>
           {place.category && <span className={styles.category}>{categoryLabel(place.category, t)}</span>}
-          {place.description}
+          {place.description && <Markdown inline text={place.description} />}
         </p>
       )}
       {(stop.durationMin !== undefined || priced?.price !== undefined) && (
@@ -99,7 +100,7 @@ export default function StopCard({ stop, point, date, id, highlighted, number, o
           {reservation.time && ` · ${reservation.time}`}
         </p>
       )}
-      {stop.notes && <p className={styles.notes}>{stop.notes}</p>}
+      {stop.notes && <Markdown className={styles.notes} text={stop.notes} />}
       {stop.tasks && stop.tasks.length > 0 && (
         <section className={styles.tasks} aria-label={t('itinerary.tasks')}>
           <h3 className={styles.tasksTitle}>{t('itinerary.tasks')}</h3>
@@ -110,7 +111,7 @@ export default function StopCard({ stop, point, date, id, highlighted, number, o
                   {task.url ? <a href={task.url} target="_blank" rel="noreferrer">{task.title}</a> : task.title}
                   <ItemPrice item={task} />
                 </p>
-                {task.notes && <p className={styles.notes}>{task.notes}</p>}
+                {task.notes && <Markdown className={styles.notes} text={task.notes} />}
               </li>
             ))}
           </ul>

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { ExternalIcon } from '../../../components/icons.tsx'
 import styles from './Card.module.css'
+import Markdown from '../../../components/Markdown.tsx'
 
 export interface CardLink {
   href: string
@@ -8,6 +9,8 @@ export interface CardLink {
 }
 
 interface CardProps {
+  /** Element id, the target of links from other pages. */
+  id?: string
   icon: ReactNode
   title: ReactNode
   /** Muted line under the title. */
@@ -22,9 +25,9 @@ interface CardProps {
 }
 
 /** One logistics item: icon and title, a list of facts, notes and external links. */
-export default function Card({ icon, title, meta, children, notes, footer, links = [] }: CardProps) {
+export default function Card({ id, icon, title, meta, children, notes, footer, links = [] }: CardProps) {
   return (
-    <article className={styles.card}>
+    <article id={id} className={styles.card}>
       <div className={styles.head}>
         <span className={styles.icon}>{icon}</span>
         <div className={styles.headText}>
@@ -33,7 +36,7 @@ export default function Card({ icon, title, meta, children, notes, footer, links
         </div>
       </div>
       {children && <dl className={styles.facts}>{children}</dl>}
-      {notes && <p className={styles.notes}>{notes}</p>}
+      {notes && <Markdown className={styles.notes} text={notes} />}
       {footer}
       {links.length > 0 && (
         <div className={styles.links}>

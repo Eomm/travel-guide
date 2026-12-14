@@ -41,10 +41,10 @@ export default function PlaceMoreFields({ index }: { index: number }) {
         value={place.status === 'open' ? undefined : place.status} onChange={set('status')} />
       <TextField path={path('info')} label={t('places.info')} hint={t('planner.hint.markdown')} rows={5}
         value={place.info} onChange={set('info')} />
-      <TextField path={path('tip')} label={t('places.tip')} rows={2} value={place.tip} onChange={set('tip')} />
+      <TextField path={path('tip')} label={t('places.tip')} hint={t('planner.hint.markdown')} rows={2} value={place.tip} onChange={set('tip')} />
       <TextField path={path('visitDuration')} label={t('places.visitDuration')} placeholder={t('planner.place.visitDurationPlaceholder')}
         value={place.visitDuration} onChange={set('visitDuration')} />
-      <TextField path={path('directions')} label={t('places.directions')} rows={2} value={place.directions}
+      <TextField path={path('directions')} label={t('places.directions')} hint={t('planner.hint.markdown')} rows={2} value={place.directions}
         onChange={set('directions')} />
       <TextField path={path('bookingUrl')} type="url" label={t('planner.place.bookingUrl')} placeholder="https://"
         value={place.bookingUrl} onChange={set('bookingUrl')} />

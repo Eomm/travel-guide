@@ -17,6 +17,7 @@ import { categoryLabel, groupWeekly, placeUses, weekdays, type Weekday } from '.
 import { placeResources } from '../../model/resources.ts'
 import type { AudioTrack, OpeningHours, Place } from '../../model/trip.gen.ts'
 import styles from './PlaceDetail.module.css'
+import Markdown from '../../components/Markdown.tsx'
 
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
 
@@ -89,7 +90,7 @@ function AudioGuide({ track, place }: { track: AudioTrack; place: Place }) {
       {track.transcript && (
         <details className={styles.transcript}>
           <summary>{t('places.transcript')}</summary>
-          <p className={styles.text}>{track.transcript}</p>
+          <Markdown className={styles.text} text={track.transcript} />
         </details>
       )}
     </li>
@@ -166,20 +167,20 @@ export default function PlaceDetail() {
         {place.stars !== undefined && <Stars count={place.stars} />}
         <PlaceBadges place={place} />
       </div>
-      {place.description && <p className={styles.description}>{place.description}</p>}
+      {place.description && <p className={styles.description}><Markdown inline text={place.description} /></p>}
 
       <Actions place={place} />
 
       {place.tip && (
         <aside className={styles.tip}>
           <strong>{t('places.tip')}</strong>
-          <p className={styles.text}>{place.tip}</p>
+          <Markdown className={styles.text} text={place.tip} />
         </aside>
       )}
 
       {place.info && (
         <Section title={t('places.info')}>
-          <p className={styles.text}>{place.info}</p>
+          <Markdown className={styles.text} text={place.info} />
         </Section>
       )}
 
@@ -210,7 +211,7 @@ export default function PlaceDetail() {
 
       {place.directions && (
         <Section title={t('places.directions')}>
-          <p className={styles.text}>{place.directions}</p>
+          <Markdown className={styles.text} text={place.directions} />
         </Section>
       )}
 
@@ -222,7 +223,7 @@ export default function PlaceDetail() {
 
       {place.notes && (
         <Section title={t('places.notes')}>
-          <p className={styles.text}>{place.notes}</p>
+          <Markdown className={styles.text} text={place.notes} />
         </Section>
       )}
 

@@ -110,6 +110,21 @@
   font-size: var(--font-size-sm);
 }
 
+.pointNotes {
+  margin-top: var(--space-1);
+  color: var(--color-muted);
+  font-size: var(--font-size-sm);
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .link {
   display: flex;
   flex-shrink: 0;

@@ -6,6 +6,7 @@ import { useI18n } from '../../i18n/i18n.ts'
 import ResourceLink from '../../components/ResourceLink.tsx'
 import { resourceTypes } from '../../model/resources.ts'
 import styles from './Resources.module.css'
+import Markdown from '../../components/Markdown.tsx'
 
 export default function Resources() {
   const { slug, trip } = useTrip()
@@ -29,7 +30,7 @@ export default function Resources() {
               return (
                 <li key={resource.id} id={`resource-${resource.id}`} className={styles.card}>
                   <ResourceLink resource={resource} className={styles.link} />
-                  {resource.description && <p className={styles.description}>{resource.description}</p>}
+                  {resource.description && <Markdown className={styles.description} text={resource.description} />}
                   {linked.length > 0 && (
                     <div className={styles.places}>
                       <span className={styles.placesLabel}>{t('resources.places')}</span>

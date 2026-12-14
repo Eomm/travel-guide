@@ -14,8 +14,9 @@ type Node = Record<string, unknown>
 
 // Type-only tweaks on an in-memory copy of the schema (validation is not affected):
 // - the root is named Trip;
-// - anyOf branches that only list `required` keys (e.g. a stop needs placeId or title) are dropped,
-//   otherwise the generator intersects the type with `{ [k: string]: unknown }`;
+// - anyOf branches that only list `required` keys (e.g. a stop needs placeId or title), or `not` one of them
+//   (a day start without a location), are dropped, otherwise the generator intersects the type with
+//   `{ [k: string]: unknown }`;
 // - `{ $ref, description }` becomes `{ tsType: <def title>, description }`: same type name, property-specific
 //   doc comment, and no numbered duplicates such as Id1, Id2;
 // - `allOf: [{ $ref: geo }]` is inlined as lat/lng properties, so Place is one interface (not Geo & Place1);
@@ -28,7 +29,8 @@ function prepare(schema: Node): Node {
     if (Array.isArray(node)) return node.forEach(visit)
     if (!node || typeof node !== 'object') return
     const obj = node as Node
-    if (Array.isArray(obj.anyOf) && obj.anyOf.every((branch: Node) => Object.keys(branch).join() === 'required')) {
+    const presence = (branch: Node) => Object.keys(branch).every((key) => ['required', 'not', 'description'].includes(key))
+    if (Array.isArray(obj.anyOf) && obj.anyOf.every(presence)) {
       delete obj.anyOf
     }
     if (Array.isArray(obj.allOf) && obj.allOf.length === 1 && obj.allOf[0].$ref === '#/$defs/geo') {

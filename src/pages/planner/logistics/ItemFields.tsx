@@ -2,6 +2,7 @@
 import { useMemo } from 'react'
 import { useI18n } from '../../../i18n/i18n.ts'
 import { type LogisticsList, type LogisticsLists, setField, updateLogistics } from '../../../model/edit.ts'
+import { transportUses } from '../../../model/transports.ts'
 import type { Transport } from '../../../model/trip.gen.ts'
 import { usePlanner } from '../../../planner/planner.ts'
 import { timezoneSuggestions } from '../../../planner/suggestions.ts'
@@ -63,7 +64,8 @@ export function AccommodationFields({ index }: { index: number }) {
         <NumberField path={path('lng')} label={t('planner.place.lng')} value={item.lng} onChange={set('lng')} />
       </Row>
       <TextField path={path('url')} type="url" label={t('planner.place.url')} placeholder="https://" value={item.url} onChange={set('url')} />
-      <TextField path={path('notes')} label={t('planner.place.notes')} rows={3} value={item.notes} onChange={set('notes')} />
+      <TextField path={path('notes')} label={t('planner.place.notes')} hint={t('planner.hint.markdown')} rows={3}
+        value={item.notes} onChange={set('notes')} />
     </>
   )
 }
@@ -73,6 +75,7 @@ const transportTypes: Transport['type'][] = ['flight', 'train', 'bus', 'ferry', 
 export function TransportFields({ index }: { index: number }) {
   const { t } = useI18n()
   const { trip, item, path, set } = useItem('transports', index)
+  const uses = transportUses(trip, item.id)
   const timezones = useMemo(() => timezoneSuggestions(), [])
   return (
     <>
@@ -113,7 +116,18 @@ export function TransportFields({ index }: { index: number }) {
         <PriceForField path={path('priceFor')} value={item.priceFor} onChange={set('priceFor')} />
       </Row>
       <TextField path={path('url')} type="url" label={t('planner.place.url')} placeholder="https://" value={item.url} onChange={set('url')} />
-      <TextField path={path('notes')} label={t('planner.place.notes')} rows={3} value={item.notes} onChange={set('notes')} />
+      <TextField path={path('notes')} label={t('planner.place.notes')} hint={t('planner.hint.markdown')} rows={3}
+        value={item.notes} onChange={set('notes')} />
+      <p>
+        {uses.length
+          ? t('planner.logistics.usedBy', {
+            travels: uses.map((use) => use.stopIndex === undefined
+              ? t('planner.logistics.dayEnd', { day: t('itinerary.dayNumber', { n: use.dayIndex + 1 }) })
+              : t('planner.logistics.dayStop', { day: t('itinerary.dayNumber', { n: use.dayIndex + 1 }), stop: use.stopIndex + 1 }),
+            ).join(' · '),
+          })
+          : t('planner.logistics.notUsed')}
+      </p>
     </>
   )
 }
@@ -139,7 +153,8 @@ export function ReservationFields({ index }: { index: number }) {
       </Row>
       <PriceForField path={path('priceFor')} value={item.priceFor} onChange={set('priceFor')} />
       <TextField path={path('url')} type="url" label={t('planner.place.url')} placeholder="https://" value={item.url} onChange={set('url')} />
-      <TextField path={path('notes')} label={t('planner.place.notes')} rows={3} value={item.notes} onChange={set('notes')} />
+      <TextField path={path('notes')} label={t('planner.place.notes')} hint={t('planner.hint.markdown')} rows={3}
+        value={item.notes} onChange={set('notes')} />
       <p>
         {stops.length
           ? stops.map(([d, s]) => t('planner.logistics.bookedBy', { day: t('itinerary.dayNumber', { n: d + 1 }), stop: s + 1 })).join(' · ')

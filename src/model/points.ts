@@ -29,6 +29,10 @@ export function stopPoint(stop: Stop, trip: Trip): Point {
   return { name: stop.title ?? place?.name ?? '', lat: place?.lat, lng: place?.lng, googlePlaceId: place?.googlePlaceId }
 }
 
+/** Whether a day start or end says where it is; without a location it only sets the time (and notes, travel). */
+export const hasLocation = (point: DayStart | DayEnd | undefined): boolean =>
+  point !== undefined && ['placeId', 'accommodationId', 'title', 'address', 'lat', 'lng'].some((key) => key in point)
+
 /** An explicit day start or end: place, else accommodation, else the free point. */
 export function startPoint(start: DayStart | DayEnd, trip: Trip): Point {
   const place = findPlace(trip, start.placeId)
@@ -51,16 +55,31 @@ export function previousNightStay(day: Day, trip: Trip): Accommodation | undefin
 
 export interface DayStartPoint {
   point: Point
+  /** Planned departure time (`day.start.time`), also when the place is the default one. */
   time?: string
-  /** True when inferred from the previous night's accommodation (no `day.start`). */
+  /** True when inferred from the previous night's accommodation (`day.start` without a location). */
   fromStay: boolean
 }
 
 /** Where the day starts: `day.start`, else the previous night's accommodation, else undefined. */
 export function dayStartPoint(day: Day, trip: Trip): DayStartPoint | undefined {
-  if (day.start) return { point: startPoint(day.start, trip), time: day.start.time, fromStay: false }
+  if (day.start && hasLocation(day.start)) return { point: startPoint(day.start, trip), time: day.start.time, fromStay: false }
   const stay = previousNightStay(day, trip)
-  return stay && { point: accommodationPoint(stay, trip), fromStay: true }
+  return stay && { point: accommodationPoint(stay, trip), time: day.start?.time, fromStay: true }
+}
+
+/**
+ * The expected departure from the start when `day.start.time` is not set: the time of the first stop minus
+ * its travel duration. Undefined without both.
+ */
+export function estimatedDeparture(day: Day): string | undefined {
+  const first = day.stops[0]
+  const minutes = first?.travel?.durationMin
+  if (first?.time === undefined || minutes === undefined) return undefined
+  const [h, m] = first.time.split(':').map(Number)
+  const total = h * 60 + m - minutes
+  if (total < 0) return undefined
+  return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`
 }
 
 /** A move between two points of a day. */
@@ -105,12 +124,13 @@ export interface DayEndPoint {
 
 /** Where the day ends: `day.end`, else the night's accommodation, else the next day's start, else undefined. */
 export function dayEndPoint(day: Day, trip: Trip): DayEndPoint | undefined {
-  if (day.end) return { point: startPoint(day.end, trip), time: day.end.time, source: 'explicit' }
+  if (day.end && hasLocation(day.end)) return { point: startPoint(day.end, trip), time: day.end.time, source: 'explicit' }
+  const time = day.end?.time
   const stay = nightStay(day, trip)
-  if (stay) return { point: accommodationPoint(stay, trip), source: 'stay' }
+  if (stay) return { point: accommodationPoint(stay, trip), time, source: 'stay' }
   const next = trip.days[trip.days.indexOf(day) + 1]
   const nextStart = next && next.date > day.date ? dayStartPoint(next, trip) : undefined
-  return nextStart && { point: nextStart.point, source: 'nextStart' }
+  return nextStart && { point: nextStart.point, time, source: 'nextStart' }
 }
 
 /** Same coordinates, or same name when neither has coordinates. */

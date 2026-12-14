@@ -9,7 +9,7 @@ import { formatDate } from '../../../model/format.ts'
 import { walkingKm } from '../../../model/geo.ts'
 import { dayRouteUrl, placeUrl } from '../../../model/maps.ts'
 import {
-  dayEndLeg, type DayEndPoint, dayLegs, dayStartPoint, type DayStartPoint, type Segment,
+  dayEndLeg, type DayEndPoint, dayLegs, dayStartPoint, type DayStartPoint, estimatedDeparture, type Segment,
 } from '../../../model/points.ts'
 import { todayIn } from '../../../model/today.ts'
 import type { Day, Stop } from '../../../model/trip.gen.ts'
@@ -20,8 +20,10 @@ import { kmText } from './labels.ts'
 import { legDistance, RouteDistancesContext, useRouteDistances } from './route-distances.ts'
 import StopCard from './StopCard.tsx'
 import TravelLeg from './TravelLeg.tsx'
+import Markdown from '../../../components/Markdown.tsx'
 
-function StartRow({ start }: { start: DayStartPoint }) {
+/** `estimate`: the departure computed from the first stop, shown when the start has no time. */
+function StartRow({ start, estimate, notes }: { start: DayStartPoint; estimate?: string; notes?: string }) {
   const { t } = useI18n()
   const { point, time, fromStay } = start
   const maps = placeUrl(point)
@@ -30,13 +32,20 @@ function StartRow({ start }: { start: DayStartPoint }) {
       <span className={styles.startIcon}>
         <PlacesIcon />
       </span>
-      <p className={styles.startText}>
+      <div className={styles.startText}>
         <span className={styles.label}>
           {t('itinerary.start')}
           {time && ` · ${time}`}
+          {!time && estimate && (
+            <span title={t('itinerary.estimatedDeparture')}>
+              {` · ≈ ${estimate}`}
+              <span className={styles.visuallyHidden}> ({t('itinerary.estimatedDeparture')})</span>
+            </span>
+          )}
         </span>
         <span>{fromStay ? t('itinerary.fromStay', { name: point.name }) : point.name}</span>
-      </p>
+        {notes && <Markdown className={styles.pointNotes} text={notes} />}
+      </div>
       {maps && (
         <a className={styles.link} href={maps} target="_blank" rel="noreferrer"
           aria-label={t('itinerary.mapsOf', { name: point.name })}>
@@ -47,7 +56,7 @@ function StartRow({ start }: { start: DayStartPoint }) {
   )
 }
 
-function EndRow({ end }: { end: DayEndPoint }) {
+function EndRow({ end, notes }: { end: DayEndPoint; notes?: string }) {
   const { t } = useI18n()
   const { point, time, source } = end
   const maps = placeUrl(point)
@@ -56,7 +65,7 @@ function EndRow({ end }: { end: DayEndPoint }) {
       <span className={`${styles.startIcon} ${styles.endIcon}`}>
         <FlagIcon />
       </span>
-      <p className={styles.startText}>
+      <div className={styles.startText}>
         <span className={styles.label}>
           {t('itinerary.end')}
           {time && ` · ${time}`}
@@ -65,7 +74,8 @@ function EndRow({ end }: { end: DayEndPoint }) {
         {source !== 'explicit' && (
           <span className={styles.hint}>{t(source === 'stay' ? 'itinerary.endStay' : 'itinerary.endNextStart')}</span>
         )}
-      </p>
+        {notes && <Markdown className={styles.pointNotes} text={notes} />}
+      </div>
       {maps && (
         <a className={styles.link} href={maps} target="_blank" rel="noreferrer"
           aria-label={t('itinerary.mapsOf', { name: point.name })}>
@@ -174,11 +184,11 @@ export default function DaySection({ day }: { day: Day }) {
         )}
         <DayMap start={start?.point} legs={legs} endLeg={endLeg} onSelectStop={(i) => select(stopElementId(legs[i].stop, i))}
           focus={dayFocus} />
-        {day.notes && <p className={styles.notes}>{day.notes}</p>}
+        {day.notes && <Markdown className={styles.notes} text={day.notes} />}
         <ol className={styles.timeline} aria-label={t('itinerary.stopsOf', { date })}>
           {start && (
             <li>
-              <StartRow start={start} />
+              <StartRow start={start} estimate={estimatedDeparture(day)} notes={day.start?.notes} />
             </li>
           )}
           {legs.map((leg, i) => (
@@ -192,7 +202,7 @@ export default function DaySection({ day }: { day: Day }) {
           {endLeg && (
             <li>
               <TravelLeg leg={endLeg} />
-              <EndRow end={endLeg.end} />
+              <EndRow end={endLeg.end} notes={day.end?.notes} />
             </li>
           )}
         </ol>

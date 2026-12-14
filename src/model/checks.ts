@@ -1,7 +1,9 @@
 // Semantic checks that JSON Schema can't express (schema/README.md, "Checks done by the build").
 // Pure TypeScript: runs in Node (check:trips) and in the browser (edit mode).
 // Rule 6 (relative files exist) needs the file system and lives in scripts/load-trips.ts.
-import type { Accommodation, DayEnd, DayStart, Place, Trip } from './trip.gen.ts'
+import type { Accommodation, DayEnd, DayStart, Place, Travel, Trip } from './trip.gen.ts'
+import { hasLocation } from './points.ts'
+import { transportDates } from './transports.ts'
 import { type HoursProblem, hoursProblem } from './hours.ts'
 import { formatPath, type Issue } from './issues.ts'
 
@@ -57,6 +59,13 @@ export function checkTrip(trip: Trip): CheckResult {
     checkRef(stop.placeId, places, [...path, 'placeId'], 'place')
     checkRef(stop.bookedId, reservationsById, [...path, 'bookedId'], 'reservation')
   }
+  // the travels of the stops and of the day ends, with their day
+  const transportsById = new Map(transports.map((tr) => [tr.id, tr]))
+  const travels: { date: string; travel: Travel; path: Path }[] = trip.days.flatMap((day, d) => [
+    ...day.stops.flatMap((stop, s) => (stop.travel ? [{ date: day.date, travel: stop.travel, path: ['days', d, 'stops', s, 'travel'] }] : [])),
+    ...(day.end?.travel ? [{ date: day.date, travel: day.end.travel, path: ['days', d, 'end', 'travel'] }] : []),
+  ])
+  for (const { travel, path } of travels) checkRef(travel.transportId, transportsById, [...path, 'transportId'], 'transport')
   accommodations.forEach((a, i) => checkRef(a.placeId, places, ['logistics', 'accommodations', i, 'placeId'], 'place'))
   reservations.forEach((r, i) => checkRef(r.placeId, places, ['logistics', 'reservations', i, 'placeId'], 'place'))
   trip.resources?.forEach((resource, r) =>
@@ -91,18 +100,20 @@ export function checkTrip(trip: Trip): CheckResult {
   })
 
   // 5. Stop times ascending within a day (equal times are allowed; stops without time are skipped),
-  // and the end time not before the last stop time.
+  // the start time not after the first stop time and the end time not before the last stop time.
   trip.days.forEach((day, d) => {
-    let previous: string | undefined
+    let previous: string | undefined = day.start?.time
+    let what = 'the start of the day'
     day.stops.forEach((stop, s) => {
       if (stop.time === undefined) return
       if (previous !== undefined && stop.time < previous) {
-        error(['days', d, 'stops', s, 'time'], `must not be before the previous stop (${previous})`)
+        error(['days', d, 'stops', s, 'time'], `must not be before ${what} (${previous})`)
       }
       previous = stop.time
+      what = 'the previous stop'
     })
     if (day.end?.time !== undefined && previous !== undefined && day.end.time < previous) {
-      error(['days', d, 'end', 'time'], `must not be before the last stop (${previous})`)
+      error(['days', d, 'end', 'time'], `must not be before the last stop or the start (${previous})`)
     }
   })
 
@@ -118,13 +129,23 @@ export function checkTrip(trip: Trip): CheckResult {
     if (!hasCoords(place)) warn(path, 'no coordinates: the stop can not be shown on the map')
   }
   trip.days.forEach((day, d) => {
-    if (day.start && !pointCoords(day.start, places, accommodationsById)) {
+    if (day.start && hasLocation(day.start) && !pointCoords(day.start, places, accommodationsById)) {
       warn(['days', d, 'start'], 'no coordinates: the start can not be shown on the map')
     }
-    if (day.end && !pointCoords(day.end, places, accommodationsById)) {
+    if (day.end && hasLocation(day.end) && !pointCoords(day.end, places, accommodationsById)) {
       warn(['days', d, 'end'], 'no coordinates: the end can not be shown on the map')
     }
   })
+
+  // Warnings: a travel with a transport outside the transport's dates (a pass validity, a flight's day).
+  for (const { date, travel, path } of travels) {
+    const transport = travel.transportId === undefined ? undefined : transportsById.get(travel.transportId)
+    const dates = transport && transportDates(transport)
+    if (dates && (date < dates.from || date > dates.to)) {
+      const range = dates.from === dates.to ? dates.from : `${dates.from}..${dates.to}`
+      warn([...path, 'transportId'], `transport "${transport.id}" is valid on ${range}, not on ${date}`)
+    }
+  }
 
   return { errors, warnings }
 }

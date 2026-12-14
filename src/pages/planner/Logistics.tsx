@@ -9,6 +9,7 @@ import { useIssueFocus } from './form/fields.ts'
 import { useOpenSet } from './form/open-set.ts'
 import { AccommodationFields, ReservationFields, TransportFields } from './logistics/ItemFields.tsx'
 import ListEditor from './logistics/ListEditor.tsx'
+import { transportUses } from '../../model/transports.ts'
 
 /** A date or date-time of the trip, readable; as typed while it is not valid. */
 function useWhen() {
@@ -56,6 +57,10 @@ export default function Logistics() {
           </>
         )}
         fields={(i) => <TransportFields index={i} />}
+        removeConfirm={(transport) =>
+          transportUses(trip, transport.id).length
+            ? t('planner.logistics.removeTransportConfirm', { name: transport.title })
+            : undefined}
         editors={editors} />
       <ListEditor list="reservations" title={t('logistics.reservations')} newName={t('planner.logistics.newReservation')}
         create={(title) => ({ title, date: start })}

@@ -124,7 +124,7 @@
     },
     "text": {
       "title": "MarkdownText",
-      "description": "Free text. Markdown is allowed.",
+      "description": "Free text with a little Markdown: **bold**, *italic*, `code`, [links](https://…), lists (lines starting with - or 1.), blank lines between paragraphs.",
       "type": "string"
     },
     "geo": {
@@ -373,7 +373,7 @@
           "uniqueItems": true
         },
         "description": {
-          "description": "Short description (one line).",
+          "description": "Short description (one line). Inline Markdown is allowed: **bold**, *italic*, `code`, [links](https://…).",
           "type": "string"
         },
         "info": {
@@ -482,6 +482,10 @@
           "description": "Line / service name, e.g. JR Sanyo Line.",
           "type": "string"
         },
+        "transportId": {
+          "description": "Reference to logistics.transports[].id: the flight, train or pass used for this move (e.g. a rail pass). Its price stays in the logistics; the travel price is what is paid on top.",
+          "$ref": "#/$defs/id"
+        },
         "notes": {
           "$ref": "#/$defs/text"
         }
@@ -490,7 +494,7 @@
     },
     "dayStart": {
       "title": "DayStart",
-      "description": "Where the day starts: a place, an accommodation, or a free point. Defaults to the accommodation of the previous night.",
+      "description": "Where and when the day starts: a place, an accommodation, or a free point. Without any of them the place is the default (the accommodation of the previous night) and only the time and notes are set.",
       "type": "object",
       "anyOf": [
         {
@@ -509,6 +513,43 @@
             "lat",
             "lng"
           ]
+        },
+        {
+          "description": "No location: the default point, with only a time, notes (and travel).",
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "placeId"
+                ]
+              },
+              {
+                "required": [
+                  "accommodationId"
+                ]
+              },
+              {
+                "required": [
+                  "title"
+                ]
+              },
+              {
+                "required": [
+                  "address"
+                ]
+              },
+              {
+                "required": [
+                  "lat"
+                ]
+              },
+              {
+                "required": [
+                  "lng"
+                ]
+              }
+            ]
+          }
         }
       ],
       "allOf": [
@@ -518,6 +559,7 @@
       ],
       "properties": {
         "time": {
+          "description": "Planned departure time from the start point.",
           "$ref": "#/$defs/time"
         },
         "placeId": {
@@ -542,7 +584,7 @@
     },
     "dayEnd": {
       "title": "DayEnd",
-      "description": "Where the day ends. Defaults to the accommodation of that night, else the start of the next day; the last day has no default.",
+      "description": "Where the day ends. Defaults to the accommodation of that night, else the start of the next day; the last day has no default. Without a place, accommodation or free point it only sets the time, notes and travel of the default end.",
       "type": "object",
       "anyOf": [
         {
@@ -561,6 +603,43 @@
             "lat",
             "lng"
           ]
+        },
+        {
+          "description": "No location: the default point, with only a time, notes (and travel).",
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "placeId"
+                ]
+              },
+              {
+                "required": [
+                  "accommodationId"
+                ]
+              },
+              {
+                "required": [
+                  "title"
+                ]
+              },
+              {
+                "required": [
+                  "address"
+                ]
+              },
+              {
+                "required": [
+                  "lat"
+                ]
+              },
+              {
+                "required": [
+                  "lng"
+                ]
+              }
+            ]
+          }
         }
       ],
       "allOf": [

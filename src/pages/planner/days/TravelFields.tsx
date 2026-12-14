@@ -19,6 +19,7 @@ interface Props {
 export default function TravelFields({ path, modeLabel, value: travel, onChange }: Props) {
   const { t } = useI18n()
   const { trip } = usePlanner()
+  const transports = trip.logistics?.transports ?? []
   const at = (field: string) => `${path}.${field}`
   const set = <K extends keyof Travel>(field: K) => (v: Travel[K] | undefined) => travel && onChange(setField(travel, field, v))
   return (
@@ -41,7 +42,12 @@ export default function TravelFields({ path, modeLabel, value: travel, onChange 
           </Row>
           <TextField path={at('line')} label={t('planner.leg.line')} placeholder="JR Sanyo Line"
             value={travel.line} onChange={set('line')} />
-          <TextField path={at('notes')} label={t('planner.leg.notes')} rows={2} value={travel.notes} onChange={set('notes')} />
+          <SelectField path={at('transportId')} label={t('planner.leg.transport')} empty={t('planner.leg.noTransport')}
+            hint={t(transports.length ? 'planner.hint.legTransport' : 'planner.hint.noTransports')}
+            options={transports.map((tr) => ({ value: tr.id, label: tr.title || tr.id }))}
+            value={travel.transportId} onChange={set('transportId')} />
+          <TextField path={at('notes')} label={t('planner.leg.notes')} hint={t('planner.hint.markdown')} rows={2}
+            value={travel.notes} onChange={set('notes')} />
         </>
       )}
     </>
