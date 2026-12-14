@@ -121,6 +121,11 @@ export function checkTrip(trip: Trip): CheckResult {
   for (const { day, stop, path } of stops) {
     const place = stop.placeId === undefined ? undefined : places.get(stop.placeId)
     if (stop.placeId !== undefined && !place) continue // already an error
+    if (stop.via) {
+      // a point of passage: only the coordinates matter (the map and the directions)
+      if (!hasCoords(place)) warn(path, 'no coordinates: the point of passage can not be shown on the map')
+      continue
+    }
     if (place?.status && place.status !== 'open') warn(path, `place "${place.id}" is ${place.status}`)
     if (place?.openingHours) {
       const problem = hoursProblem(place.openingHours, day.date, stop.time, stop.durationMin)

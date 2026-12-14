@@ -436,6 +436,25 @@
     },
 
     // --- Onomichi ---
+    // points of passage of the way to Senkō-ji (stops with via: true); coordinates approximate
+    {
+      id: 'onomichi-station',
+      name: 'Stazione JR di Onomichi',
+      category: 'info',
+      icon: 'train',
+      description: "La stazione della JR San'yō Line, sul lungomare: da qui partono i bus e il sentiero verso la ropeway.",
+      lat: 34.4047,
+      lng: 133.1934,
+    },
+    {
+      id: 'senkoji-ropeway-sanroku',
+      name: 'Senkōji Ropeway, stazione a valle',
+      category: 'info',
+      icon: 'cablecar',
+      description: 'La stazione a valle (Sanroku) della Senkōji Ropeway, vicino al santuario Ushitora.',
+      lat: 34.4089,
+      lng: 133.2012,
+    },
     {
       id: 'senkoji-park',
       name: 'Parco Senkōji',
@@ -687,7 +706,7 @@
         { id: 'd3-daisho', time: '13:15', placeId: 'daisho-in', durationMin: 60, travel: { mode: 'walk', durationMin: 15, distanceKm: 0.9 } },
         {
           id: 'd3-misen', time: '14:45', placeId: 'mount-misen', durationMin: 120,
-          travel: { mode: 'other', line: 'Miyajima Ropeway', durationMin: 30, price: 2000, notes: '15 minuti a piedi fino alla stazione di Momijidani, poi le due tratte della ropeway (andata e ritorno).' },
+          travel: { mode: 'cablecar', line: 'Miyajima Ropeway', durationMin: 30, price: 2000, notes: '15 minuti a piedi fino alla stazione di Momijidani, poi le due tratte della ropeway (andata e ritorno).' },
         },
         {
           id: 'd3-torii', time: '19:45', placeId: 'otorii', title: 'Il torii illuminato', durationMin: 45,
@@ -709,7 +728,7 @@
         { id: 'd4-kikko', time: '10:30', placeId: 'kikko-park', durationMin: 105, travel: { mode: 'walk', durationMin: 5, distanceKm: 0.3 } },
         {
           id: 'd4-castle', time: '12:30', placeId: 'iwakuni-castle', durationMin: 75,
-          travel: { mode: 'other', line: 'Iwakuni Ropeway', durationMin: 15, price: 560 },
+          travel: { mode: 'cablecar', line: 'Iwakuni Ropeway', durationMin: 15, price: 560 },
         },
       ],
       end: {
@@ -723,9 +742,13 @@
       title: 'Onomichi',
       start: { time: '08:00' },
       stops: [
+        // a trip with changes: each station is a point of passage (via), with the travel to reach it,
+        // so every travel gets its own directions and its own line on the map
+        { placeId: 'onomichi-station', via: true, travel: { mode: 'train', line: "JR San'yō Line (treno locale)", durationMin: 85, price: 1520 } },
+        { placeId: 'senkoji-ropeway-sanroku', via: true, travel: { mode: 'walk', durationMin: 15 } },
         {
           id: 'd5-park', time: '10:00', placeId: 'senkoji-park', durationMin: 45,
-          travel: { mode: 'train', line: "JR San'yō Line + Senkōji Ropeway", durationMin: 110, price: 2020, notes: 'Treno locale per Onomichi (1h25, 1520 yen), 15 minuti a piedi e ropeway in salita (500 yen).' },
+          travel: { mode: 'cablecar', line: 'Senkōji Ropeway', durationMin: 10, price: 500, notes: "3 minuti di salita, più l'attesa della cabina." },
           audio: [
             {
               title: "Onomichi, la città delle salite",

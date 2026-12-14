@@ -263,6 +263,10 @@ export interface Stop {
    */
   title?: string
   /**
+   * A point of passage, not a stop: a station or ropeway stop where the trip changes mode. It is not numbered, needs no time, and gives the travels before and after it their own directions. No missing-price or opening-hours warnings.
+   */
+  via?: boolean
+  /**
    * Reference to logistics.reservations[].id. The stop is locked in edit mode: it can only move together with its reservation, and the day date/time must match the reservation.
    */
   bookedId?: Id
@@ -289,9 +293,10 @@ export interface Stop {
  */
 export interface Travel {
   /**
-   * Google Maps mapping: walk -> walking; train, subway, bus, tram, ferry -> transit; taxi, car -> driving; bike -> bicycling; flight, other -> straight line.
+   * Google Maps mapping: walk -> walking; train, subway, bus, tram, ferry -> transit; taxi, car -> driving; bike -> bicycling; cablecar (ropeway, funicular), flight, other -> straight line, and no directions link.
    */
-  mode: 'walk' | 'train' | 'subway' | 'bus' | 'tram' | 'ferry' | 'taxi' | 'car' | 'bike' | 'flight' | 'other'
+  mode:
+    'walk' | 'train' | 'subway' | 'bus' | 'tram' | 'ferry' | 'cablecar' | 'taxi' | 'car' | 'bike' | 'flight' | 'other'
   durationMin?: DurationMin
   /**
    * Manual distance. When missing, the build computes it (route service, or straight line as a fallback). Walk legs add up to the day's walking km.

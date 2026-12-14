@@ -69,14 +69,19 @@ export function dayStartPoint(day: Day, trip: Trip): DayStartPoint | undefined {
 }
 
 /**
- * The expected departure from the start when `day.start.time` is not set: the time of the first stop minus
- * its travel duration. Undefined without both.
+ * The expected departure from the start when `day.start.time` is not set: the time of the first stop with a
+ * time, minus the travel durations up to it (through the points of passage). Undefined when one is missing.
  */
 export function estimatedDeparture(day: Day): string | undefined {
-  const first = day.stops[0]
-  const minutes = first?.travel?.durationMin
-  if (first?.time === undefined || minutes === undefined) return undefined
-  const [h, m] = first.time.split(':').map(Number)
+  const index = day.stops.findIndex((stop) => stop.time !== undefined)
+  if (index < 0) return undefined
+  let minutes = 0
+  for (const stop of day.stops.slice(0, index + 1)) {
+    if (stop.travel?.durationMin === undefined) return undefined
+    minutes += stop.travel.durationMin
+  }
+  const first = day.stops[index]
+  const [h, m] = first.time!.split(':').map(Number)
   const total = h * 60 + m - minutes
   if (total < 0) return undefined
   return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`
@@ -153,4 +158,10 @@ export function dayEndLeg(day: Day, trip: Trip): EndLeg | undefined {
   if (from && samePoint(from, end.point)) return undefined
   const travel = day.end?.travel
   return { end, travel, from, to: end.point, distance: legDistanceKm(from, end.point, travel) }
+}
+
+/** The number of each stop of a day in the itinerary and on the map; undefined for the points of passage. */
+export function stopNumbers(day: Day): (number | undefined)[] {
+  let n = 0
+  return day.stops.map((stop) => (stop.via ? undefined : ++n))
 }

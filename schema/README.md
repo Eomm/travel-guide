@@ -53,12 +53,28 @@ Start and end of a day:
 - `start` (place, accommodation or free point with `lat`/`lng`) defaults to the accommodation of the previous night.
   Its `time` is the planned departure. A `start` with no place, accommodation or point keeps the default place
   and sets only the `time` and `notes`: `start: { time: '08:00' }` leaves the hotel at 8. Without a `time`, the
-  itinerary shows an estimate (`≈`): the time of the first stop minus the duration of its `travel`.
+  itinerary shows an estimate (`≈`): the time of the first stop with a time minus the durations of the travels
+  up to it (through the points of passage).
 - `end` takes the same targets plus an arrival `time` and a `travel` (how to get there from the last stop, or from
   the start when there are no stops). It defaults to the accommodation of that night (check-in date ≤ day date <
   check-out date), else the start of the next day; the last day has no default. It is not shown when it is the
   same point as the last stop. Like `start`, an `end` without a place only sets the `time`, `notes` and `travel`
   of the default end.
+
+Trips with changes (points of passage):
+- A trip with changes of mode (a train, a walk to the ropeway, the ropeway) is split at the stations: each
+  station is a stop with `via: true`, usually on a catalog place with coordinates, and each travel reaches the
+  next point. So every travel has its own directions and its own line on the map (a real walking route for a walk).
+- A point of passage is not numbered, needs no `time`, and is shown as a small "Change" row; it is not counted
+  among the stops of the day nor listed among the missing prices, and has no opening-hours warnings.
+- `cablecar` is the mode of ropeways and funiculars. Google Maps can't route `cablecar`, `flight` and `other`:
+  those travels have no directions link (it would suggest driving), only the map link of the points.
+
+```json5
+{ placeId: 'onomichi-station', via: true, travel: { mode: 'train', line: "JR San'yō Line", durationMin: 85, price: 1520 } },
+{ placeId: 'senkoji-ropeway-sanroku', via: true, travel: { mode: 'walk', durationMin: 15 } },
+{ id: 'd5-park', time: '10:00', placeId: 'senkoji-park', travel: { mode: 'cablecar', line: 'Senkōji Ropeway', durationMin: 10, price: 500 } },
+```
 
 Transports used by the itinerary:
 - `travel.transportId` (a stop's travel, or `end.travel`) points to `logistics.transports[].id`: the pass, train
@@ -106,7 +122,7 @@ Conventions:
 
 Each day is drawn as a route: `start` → stop 1 → stop 2 … → `end`. Each leg uses the stop's `travel.mode` (the leg
 to the end uses `end.travel.mode`), mapped to Google Maps travel modes (walk → walking; train/subway/bus/tram/ferry →
-transit; taxi/car → driving; bike → bicycling; flight/other → straight line). A leg without `travel` is drawn as a straight line.
+transit; taxi/car → driving; bike → bicycling; cablecar/flight/other → straight line). A leg without `travel` is drawn as a straight line.
 
 The day recap shows the walking km: the sum of `distanceKm` of the `walk` legs, the leg to the `end` included.
 When `distanceKm` is missing, the build computes it from the route service, or from the straight-line distance × 1.3 as a fallback.

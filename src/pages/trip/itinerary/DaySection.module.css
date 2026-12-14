@@ -84,6 +84,15 @@
   height: 18px;
 }
 
+/* a point of passage: a small ring on the connector line, centered in the 32px column */
+.viaIcon {
+  width: 14px;
+  height: 14px;
+  margin: 0 9px;
+  border: 2px solid var(--color-accent);
+  background: var(--color-surface);
+}
+
 .endIcon {
   border: 2px solid var(--color-accent);
   background: var(--color-surface);

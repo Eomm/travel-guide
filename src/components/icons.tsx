@@ -87,6 +87,15 @@ export const FerryIcon = () => (
   </Icon>
 )
 
+/** A ropeway cabin on its cable (ropeways, funiculars). */
+export const CableCarIcon = () => (
+  <Icon>
+    <path d="M3 5l18-3M12 3.5V8" />
+    <rect x="6" y="8" width="12" height="11" rx="2" />
+    <path d="M6 13h12M10 8v5M14 8v5" />
+  </Icon>
+)
+
 export const CarIcon = () => (
   <Icon>
     <path d="M5 16H3v-4l2-5h14l2 5v4h-2M3 12h18" />

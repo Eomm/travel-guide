@@ -29,6 +29,7 @@ const travelModes: Record<Travel['mode'], string | undefined> = {
   bus: 'transit',
   tram: 'transit',
   ferry: 'transit',
+  cablecar: undefined,
   taxi: 'driving',
   car: 'driving',
   bike: 'bicycling',
@@ -36,9 +37,13 @@ const travelModes: Record<Travel['mode'], string | undefined> = {
   other: undefined,
 }
 
-/** Directions from one point to another with the leg's travel mode; undefined when a point is unknown. */
+/**
+ * Directions from one point to another with the leg's travel mode; undefined when a point is unknown, or when
+ * the mode is one Google can't route (ropeway, flight, other): a link without a mode would suggest driving.
+ */
 export function directionsUrl(from: MapPoint, to: MapPoint, mode?: Travel['mode']): string | undefined {
   if ((!hasCoords(from) && !from.name) || (!hasCoords(to) && !to.name)) return undefined
+  if (mode && !travelModes[mode]) return undefined
   const params = new URLSearchParams({ api: '1', origin: query(from), destination: query(to) })
   if (from.googlePlaceId) params.set('origin_place_id', from.googlePlaceId)
   if (to.googlePlaceId) params.set('destination_place_id', to.googlePlaceId)

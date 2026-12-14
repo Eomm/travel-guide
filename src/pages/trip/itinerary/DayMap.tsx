@@ -12,6 +12,8 @@ import { useRouteDistances } from './route-distances.ts'
 interface Props {
   start?: Point
   legs: Leg[]
+  /** The number of each stop (`stopNumbers`); undefined for a point of passage, drawn as a small dot. */
+  numbers: (number | undefined)[]
   /** The leg to the end of the day, if any. */
   endLeg?: EndLeg
   /** A stop marker was tapped: index of the stop in the day. */
@@ -77,7 +79,7 @@ function CenterOn({ position, focus }: { position?: LatLng; focus?: StopFocus })
 
 const samePosition = (a?: LatLng, b?: LatLng) => a !== undefined && b !== undefined && a.lat === b.lat && a.lng === b.lng
 
-function MapContent({ start, legs, endLeg, onSelectStop, focus }: Props) {
+function MapContent({ start, legs, numbers, endLeg, onSelectStop, focus }: Props) {
   const startPosition = coords(start)
   const endPosition = coords(endLeg?.to)
   const positions = [startPosition, ...legs.map((leg) => coords(leg.to)), endPosition].filter((p) => p !== undefined)
@@ -100,10 +102,18 @@ function MapContent({ start, legs, endLeg, onSelectStop, focus }: Props) {
       )}
       {legs.map((leg, i) => {
         const position = coords(leg.to)
+        const number = numbers[i]
+        if (position && number === undefined) {
+          return (
+            <AdvancedMarker key={leg.stop.id ?? i} position={position} title={leg.to.name}>
+              <span className={styles.viaMarker} />
+            </AdvancedMarker>
+          )
+        }
         return position && (
-          <AdvancedMarker key={leg.stop.id ?? i} position={position} title={`${i + 1}. ${leg.to.name}`}
+          <AdvancedMarker key={leg.stop.id ?? i} position={position} title={`${number}. ${leg.to.name}`}
             onClick={() => onSelectStop(i)}>
-            <span className={focus?.index === i ? `${styles.marker} ${styles.focused}` : styles.marker}>{i + 1}</span>
+            <span className={focus?.index === i ? `${styles.marker} ${styles.focused}` : styles.marker}>{number}</span>
           </AdvancedMarker>
         )
       })}

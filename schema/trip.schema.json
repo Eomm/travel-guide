@@ -449,7 +449,7 @@
       ],
       "properties": {
         "mode": {
-          "description": "Google Maps mapping: walk -> walking; train, subway, bus, tram, ferry -> transit; taxi, car -> driving; bike -> bicycling; flight, other -> straight line.",
+          "description": "Google Maps mapping: walk -> walking; train, subway, bus, tram, ferry -> transit; taxi, car -> driving; bike -> bicycling; cablecar (ropeway, funicular), flight, other -> straight line, and no directions link.",
           "enum": [
             "walk",
             "train",
@@ -457,6 +457,7 @@
             "bus",
             "tram",
             "ferry",
+            "cablecar",
             "taxi",
             "car",
             "bike",
@@ -706,6 +707,10 @@
         "title": {
           "description": "Label for a stop without a place (e.g. 'Lunch around the station'), or an override of the place name.",
           "type": "string"
+        },
+        "via": {
+          "description": "A point of passage, not a stop: a station or ropeway stop where the trip changes mode. It is not numbered, needs no time, and gives the travels before and after it their own directions. No missing-price or opening-hours warnings.",
+          "type": "boolean"
         },
         "bookedId": {
           "description": "Reference to logistics.reservations[].id. The stop is locked in edit mode: it can only move together with its reservation, and the day date/time must match the reservation.",

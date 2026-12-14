@@ -39,3 +39,14 @@
   color: var(--color-accent);
   transform: scale(1.25);
 }
+
+/* a point of passage (a station where the trip changes mode): a small dot, not numbered */
+.viaMarker {
+  display: block;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--color-accent);
+  border-radius: 50%;
+  background: var(--color-surface);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 30%);
+}

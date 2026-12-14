@@ -99,9 +99,11 @@ function toIssues(errors: ErrorObject[]): Issue[] {
 // anyOf of `required` branches (a stop needs placeId or title) → "needs placeId or title";
 // otherwise the child messages, e.g. checkIn → "must be a date YYYY-MM-DD or a local date-time …".
 function summary(parent: ErrorObject, children: ErrorObject[]): string {
-  if (children.length > 0 && children.every((e) => e.keyword === 'required')) {
+  // a day start or end without any location is valid (the `not` branch): only the `required` branches say what is missing
+  const required = children.filter((e) => e.keyword !== 'not')
+  if (required.length > 0 && required.every((e) => e.keyword === 'required')) {
     const branches = new Map<string, string[]>()
-    for (const child of children) {
+    for (const child of required) {
       const branch = /anyOf\/(\d+)\/required$/.exec(child.schemaPath)?.[1] ?? ''
       branches.set(branch, [...(branches.get(branch) ?? []), child.params.missingProperty as string])
     }

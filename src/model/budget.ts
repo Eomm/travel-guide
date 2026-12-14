@@ -96,7 +96,8 @@ export function missingPrices(trip: Trip): MissingPrice[] {
       const item = { date: day.date, time: stop.time, name: stopPoint(stop, trip).name }
       const found: MissingPrice[] = []
       if (unpricedLeg(stop.travel)) found.push({ ...item, leg: stop.travel?.mode })
-      if (stopCost(stop, trip) === undefined && !stop.tasks?.length) found.push(item)
+      // a point of passage (a station) costs nothing of its own
+      if (stopCost(stop, trip) === undefined && !stop.tasks?.length && !stop.via) found.push(item)
       return found
     })
     if (unpricedLeg(day.end?.travel)) {
