@@ -744,7 +744,8 @@
       stops: [
         // a trip with changes: each station is a point of passage (via), with the travel to reach it,
         // so every travel gets its own directions and its own line on the map
-        { placeId: 'onomichi-station', via: true, travel: { mode: 'train', line: "JR San'yō Line (treno locale)", durationMin: 85, price: 1520 } },
+        // the train is covered by a pass of the logistics: no price here, the pass price is counted there
+        { placeId: 'onomichi-station', via: true, travel: { mode: 'train', line: "JR San'yō Line (treno locale)", durationMin: 85, transportId: 'setouchi-pass' } },
         { placeId: 'senkoji-ropeway-sanroku', via: true, travel: { mode: 'walk', durationMin: 15 } },
         {
           id: 'd5-park', time: '10:00', placeId: 'senkoji-park', durationMin: 45,
@@ -774,12 +775,12 @@
       title: 'Kure e la Yamato',
       // no start: the itinerary shows the departure estimated from the first stop (10:00 - 45 min = ≈ 09:15)
       stops: [
-        { id: 'd6-yamato', time: '10:00', placeId: 'yamato-museum', durationMin: 150, travel: { mode: 'train', line: 'JR Kure Line (rapido Aki-Rapid)', durationMin: 45, price: 510, notes: 'Poi 5 minuti a piedi dalla stazione di Kure.' } },
+        { id: 'd6-yamato', time: '10:00', placeId: 'yamato-museum', durationMin: 150, travel: { mode: 'train', line: 'JR Kure Line (rapido Aki-Rapid)', durationMin: 45, transportId: 'setouchi-pass', notes: 'Poi 5 minuti a piedi dalla stazione di Kure.' } },
         { id: 'd6-kujira', time: '12:45', placeId: 'tetsu-no-kujira', durationMin: 75, travel: { mode: 'walk', durationMin: 3, distanceKm: 0.2 } },
         // Mitaki-dera closes at 17:00: on purpose, to show the opening-hours warning on the stop card.
         {
           id: 'd6-mitaki', time: '16:15', placeId: 'mitaki-dera', durationMin: 60,
-          travel: { mode: 'train', line: 'JR Kure Line + JR Kabe Line', durationMin: 90, price: 700, notes: 'Cambio a Hiroshima; da Mitaki 15 minuti a piedi in salita.' },
+          travel: { mode: 'train', line: 'JR Kure Line + JR Kabe Line', durationMin: 90, transportId: 'setouchi-pass', notes: 'Cambio a Hiroshima; da Mitaki 15 minuti a piedi in salita.' },
         },
         {
           id: 'd6-dinner', time: '18:45', placeId: 'hondori', title: "Cena d'addio in centro", durationMin: 120, price: 6000,
@@ -879,6 +880,18 @@
         price: 19440,
         url: 'https://smart-ex.jp/en/',
         notes: 'Posti riservati, carrozza 7, fila 9 posti A e B.',
+      },
+      {
+        id: 'setouchi-pass',
+        type: 'pass',
+        title: 'JR West Setouchi Area Pass (7 giorni)',
+        from: 'Hiroshima',
+        to: 'Onomichi, Kure e Mitaki',
+        validFrom: '2027-04-07',
+        validTo: '2027-04-13',
+        price: 22000,
+        url: 'https://www.westjr.co.jp/global/en/ticket/pass/setouchi/',
+        notes: "Solo per turisti stranieri (visto *Temporary Visitor*). Treni JR locali, rapidi e limited express nelle aree di Okayama, Takamatsu, Hiroshima e Yamaguchi, 7 giorni consecutivi. **Non copre** lo Shinkansen Tōkaidō da Tokyo. In questo itinerario è un esempio: per i soli treni di Onomichi e Kure i biglietti singoli costano meno.",
       },
       { id: 'icoca', type: 'pass', title: 'Carta ICOCA (ricarica)', validFrom: '2027-04-07', validTo: '2027-04-13', price: 2000, notes: 'Cauzione 500 yen rimborsabile; vale su treni locali, tram, bus e traghetti.' },
     ],
