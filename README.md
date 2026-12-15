@@ -3,7 +3,7 @@ A personal travel guide as a static website
 
 ## Development
 
-Requirements: Node.js >= 22.18 (see `.nvmrc`); scripts in `scripts/` run with Node's built-in TypeScript support.
+Requirements: Node.js >= 24 (see `.nvmrc`); scripts in `scripts/` run with Node's built-in TypeScript support.
 
 ```sh
 npm install
@@ -15,6 +15,7 @@ npm run typecheck  # type-check only (app and scripts)
 npm run check:trips  # validate trips/*/trip.json5 (schema + checks, see schema/README.md)
 npm run gen        # regenerate the trip types and validator after a schema change
 npm run audio      # generate the text-to-speech audio guides (see Audio guides)
+npm run android:apk:docker  # build the Android app with every local trip (see Private trips and the Android app)
 ```
 
 The app is served under `/travel-guide/` by default; set `BASE_PATH` to build for a different base path.
@@ -143,8 +144,8 @@ To create them, in the [Google Cloud console](https://console.cloud.google.com/)
 
 The key ends up in the public JavaScript bundle, so restrict it:
 
-- **Application restrictions**: websites, only `http://localhost:5173/*`, `http://localhost:4173/*` and the
-  GitHub Pages site (`https://<user>.github.io/*`);
+- **Application restrictions**: websites, only `http://localhost:5173/*`, `http://localhost:4173/*`, the
+  GitHub Pages site (`https://<user>.github.io/*`) and, for the Android app, `https://localhost/*`;
 - **API restrictions**: only Maps JavaScript API, Routes API and Places API (New). An API must be both enabled
   in the project (step 2) and allowed here: otherwise Google refuses its requests as blocked;
 - **Quotas**: set a low daily limit on these APIs (e.g. a few hundred requests a day) and a budget alert.
@@ -159,6 +160,57 @@ Routes are requested once per leg and cached in `sessionStorage`, so browsing da
 Without a key (e.g. a build from a fork) there is no map at all; offline, or when the Maps script or a route
 fails (e.g. quota exceeded), the page shows a short note or falls back to straight lines, and the walking
 distances stay estimated (`≈`) unless set by hand in the trip.
+
+## Private trips and the Android app
+
+A trip in a folder named `trips/private-<name>/` is git-ignored: it is never committed, so it is never in the
+public repository nor on GitHub Pages (the deploy builds from the repository). It is a normal trip for
+everything that runs locally: `npm run dev`, `npm run check:trips`, `npm run audio` and the Android app.
+
+The Android app ([Capacitor](https://capacitorjs.com/), configured in `capacitor.config.json`, native project in
+`android/`) wraps a local build of the site, so it carries every trip in `trips/`, private ones included, and
+works offline (except the maps). Nothing is uploaded anywhere: the APK is built on your computer and installed
+on your phone by hand.
+
+The APK can be built in two ways:
+
+- **with Docker** (nothing else to install): `npm run android:apk:docker` builds the image of
+  `docker/android/Dockerfile` (JDK 21 and the Android SDK command-line tools, `linux/amd64`, emulated on Apple
+  silicon; the first build takes a few minutes, then it is cached) and runs Gradle in it on the repository;
+- **with [Android Studio](https://developer.android.com/studio)** (Android SDK and its bundled JDK 21; outside
+  Android Studio set `JAVA_HOME` to a JDK 21 and `ANDROID_HOME` to the SDK): `npm run android:apk`, or
+  `npm run android:open` to run it on a device or an emulator from Android Studio.
+
+```sh
+npm run android:sync        # build the site with base / and copy it into android/
+npm run android:apk:docker  # android:sync, then build the APK with Docker
+npm run android:apk         # android:sync, then build the APK with the local Android SDK
+npm run android:open        # open android/ in Android Studio
+npm run android:icons       # render the launcher icons and splash screens from assets/*.svg (librsvg, ImageMagick)
+```
+
+Both write `android/app/build/outputs/apk/debug/app-debug.apk`. To install it, enable the developer options and
+USB debugging on the phone, connect it, accept the "Allow USB debugging?" prompt and run
+`adb install -r android/app/build/outputs/apk/debug/app-debug.apk` (`adb`: `brew install --cask
+android-platform-tools`; if the phone stays `unauthorized` in `adb devices`, run `adb kill-server` and accept the
+prompt again); or copy the file to the phone and open it (allow installing unknown apps). After changing a trip,
+rebuild and reinstall: the app keeps its data (Planner drafts included) across updates.
+
+An update must be signed with the same key as the installed app, otherwise Android refuses it
+(`INSTALL_FAILED_UPDATE_INCOMPATIBLE`) and the only way out is uninstalling, which deletes the app's data. The
+debug APK is signed with the debug key of where it is built: `~/.android/debug.keystore` with Android Studio, the
+`travel-guide-android-home` Docker volume with Docker (created on the first build; do not delete it). So always
+build the same way on the same computer.
+
+The Android back button/gesture goes back like the browser's back, and closes the app where there is nothing
+to go back to (`src/native/back-button.ts`, loaded only in the app). The icon is drawn in
+`assets/icon-background.svg` and `assets/icon-foreground.svg` (the layers of Android's adaptive icon: keep the
+artwork inside the central circle, the launcher crops the rest).
+
+The app is served from `https://localhost/` inside the phone's WebView: for the maps, allow
+`https://localhost/*` on the Google Maps key (see Google Maps); the `VITE_GMAPS_*` variables are read from
+`.env.local` at build time. The built site copied into `android/` is git-ignored, and so is the APK: build it
+locally, never in CI, and do not share it, since its trips are plain JSON inside (an APK is a zip file).
 
 ## Deploy
 
