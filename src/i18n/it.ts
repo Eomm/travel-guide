@@ -133,6 +133,7 @@ export const it = {
   'places.inWishlist': 'Nella tua wishlist: non è ancora in nessun giorno.',
   'places.dayNumber': 'Giorno {number}',
   'places.onlyUnused': 'Solo luoghi non in nessun giorno',
+  'places.showVia': 'Mostra anche i punti di passaggio',
   'places.map': 'Mappa dei luoghi',
   'places.showMap': 'Mostra mappa',
   'places.hideMap': 'Nascondi mappa',

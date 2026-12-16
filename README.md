@@ -124,7 +124,8 @@ Each itinerary day shows an embedded Google map (`src/pages/trip/itinerary/DayMa
 start and the stops, real routes for walk / drive / bike legs (Maps JavaScript API, Routes library) and dashed
 straight lines for the others (Google has no transit data in Japan). The Places page shows the places matching
 the filters on a map (`src/pages/trip/places/PlacesMap.tsx`, no routes): filled calendar markers for places used
-in a day, dashed heart markers for the wishlist. Both share the collapsible card in `src/components/map/`.
+in a day, dashed heart markers for the wishlist. The places used only by points of passage (`via: true` stops,
+such as the stations of a change) are hidden unless the "points of passage" filter is on. Both share the collapsible card in `src/components/map/`.
 It needs two build-time variables:
 
 - `VITE_GMAPS_KEY`: a Maps JavaScript API key;

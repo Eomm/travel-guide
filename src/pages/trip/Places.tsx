@@ -6,7 +6,7 @@ import Stars from '../../components/Stars.tsx'
 import { useTrip } from '../../data/trip-context.ts'
 import { resolveResource } from '../../data/trips.ts'
 import { useI18n } from '../../i18n/i18n.ts'
-import { categoryLabel, comparePlaces, normalizeText, placeCategories, placeUses, type PlaceUse } from '../../model/places.ts'
+import { categoryLabel, comparePlaces, normalizeText, onlyVia, placeCategories, placeUses, type PlaceUse } from '../../model/places.ts'
 import type { Place } from '../../model/trip.gen.ts'
 import styles from './Places.module.css'
 import PlacesMap from './places/PlacesMap.tsx'
@@ -17,18 +17,22 @@ interface Filters {
   categories: string[]
   /** Wishlist: only places not used by any stop. */
   onlyUnused: boolean
+  /** Also show the places used only by points of passage (`via: true` stops), hidden by default. */
+  showVia: boolean
 }
 
-const noFilters: Filters = { query: '', categories: [], onlyUnused: false }
+const noFilters: Filters = { query: '', categories: [], onlyUnused: false, showVia: false }
 
-function matches(place: Place, filters: Filters, used: boolean): boolean {
+function matches(place: Place, filters: Filters, uses: PlaceUse[] | undefined): boolean {
   if (filters.query && !normalizeText(place.name).includes(normalizeText(filters.query))) return false
   if (filters.categories.length > 0 && !filters.categories.includes(place.category ?? '')) return false
-  return !(filters.onlyUnused && used)
+  if (!filters.showVia && onlyVia(uses)) return false
+  return !(filters.onlyUnused && uses !== undefined)
 }
 
 /** Number of active filters besides the search text. */
-const activeFilters = (filters: Filters) => filters.categories.length + (filters.onlyUnused ? 1 : 0)
+const activeFilters = (filters: Filters) =>
+  filters.categories.length + (filters.onlyUnused ? 1 : 0) + (filters.showVia ? 1 : 0)
 
 function PlaceCard({ place, uses }: { place: Place; uses: PlaceUse[] }) {
   const { slug } = useTrip()
@@ -69,7 +73,8 @@ export default function Places() {
 
   const uses = useMemo(() => placeUses(trip), [trip])
   const categories = useMemo(() => placeCategories(trip.places), [trip])
-  const visible = trip.places.filter((place) => matches(place, filters, uses.has(place.id))).sort(comparePlaces)
+  const hasVia = useMemo(() => trip.places.some((place) => onlyVia(uses.get(place.id))), [trip, uses])
+  const visible = trip.places.filter((place) => matches(place, filters, uses.get(place.id))).sort(comparePlaces)
 
   const update = (patch: Partial<Filters>) => setFilters((current) => ({ ...current, ...patch }))
   const toggleCategory = (category: string) =>
@@ -140,6 +145,16 @@ export default function Places() {
             >
               {t('places.onlyUnused')}
             </button>
+            {hasVia && (
+              <button
+                type="button"
+                className={styles.chip}
+                aria-pressed={filters.showVia}
+                onClick={() => update({ showVia: !filters.showVia })}
+              >
+                {t('places.showVia')}
+              </button>
+            )}
           </div>
           {filtered && (
             <button type="button" className={styles.reset} onClick={() => setFilters(noFilters)}>

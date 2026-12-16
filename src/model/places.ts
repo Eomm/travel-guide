@@ -8,6 +8,8 @@ export interface PlaceUse {
   dayNumber: number
   time?: string
   stopId?: string
+  /** The stop is a point of passage (`via: true`). */
+  via?: boolean
 }
 
 /** Stops using each place, by place id. Accommodations and reservations do not count: only stops. */
@@ -16,12 +18,15 @@ export function placeUses(trip: Trip): Map<string, PlaceUse[]> {
   trip.days.forEach((day, index) => {
     for (const stop of day.stops) {
       if (!stop.placeId) continue
-      const use = { date: day.date, dayNumber: index + 1, time: stop.time, stopId: stop.id }
+      const use = { date: day.date, dayNumber: index + 1, time: stop.time, stopId: stop.id, via: stop.via }
       uses.set(stop.placeId, [...(uses.get(stop.placeId) ?? []), use])
     }
   })
   return uses
 }
+
+/** A place used only by points of passage (stations where a travel changes mode), not by real stops. */
+export const onlyVia = (uses: PlaceUse[] | undefined) => !!uses?.length && uses.every((use) => use.via)
 
 /** Lowercase without diacritics, for search: `Shukkeien` matches `shukkeièn`. */
 export const normalizeText = (text: string) =>

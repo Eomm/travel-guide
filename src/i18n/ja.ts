@@ -135,6 +135,7 @@ export const ja: Messages = {
   'places.inWishlist': '行きたいリストにあります: まだどの日にも入っていません。',
   'places.dayNumber': '{number}日目',
   'places.onlyUnused': 'どの日にも入っていないスポットのみ',
+  'places.showVia': '乗り換え地点も表示',
   'places.map': 'スポットの地図',
   'places.showMap': '地図を表示',
   'places.hideMap': '地図を隠す',

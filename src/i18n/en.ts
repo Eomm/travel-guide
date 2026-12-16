@@ -134,6 +134,7 @@ export const en: Messages = {
   'places.inWishlist': 'In your wishlist: not in any day yet.',
   'places.dayNumber': 'Day {number}',
   'places.onlyUnused': 'Only places not in any day',
+  'places.showVia': 'Also show points of passage',
   'places.map': 'Map of the places',
   'places.showMap': 'Show map',
   'places.hideMap': 'Hide map',
