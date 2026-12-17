@@ -76,6 +76,8 @@ export type CostCategory = 'activities' | 'tasks' | 'travel' | 'accommodations' 
 
 /** One record that adds up to a category of the budget, per person. */
 export interface CostItem {
+  /** Stable within the trip (stop id, else its position; logistics id): remembers an exclusion from the totals. */
+  key: string
   category: CostCategory
   amount: number
   /** The stop, task, accommodation, transport or reservation; for a travel leg, where it goes. */
@@ -104,17 +106,22 @@ export function costItems(trip: Trip): CostItem[] {
   }
   for (const day of trip.days) {
     const { date } = day
-    for (const stop of day.stops) {
+    day.stops.forEach((stop, i) => {
       const name = stopPoint(stop, trip).name
+      const key = `${date}/${stop.id ?? i + 1}`
       const travel = stop.travel
-      if (travel) add({ category: 'travel', name, date, time: stop.time, mode: travel.mode, line: travel.line }, perPerson(travel, trip))
-      add({ category: 'activities', name, date, time: stop.time }, stopCost(stop, trip))
-      for (const task of stop.tasks ?? []) add({ category: 'tasks', name: task.title, date, time: stop.time, stop: name }, perPerson(task, trip))
-    }
+      if (travel) {
+        add({ key: `${key}/travel`, category: 'travel', name, date, time: stop.time, mode: travel.mode, line: travel.line }, perPerson(travel, trip))
+      }
+      add({ key, category: 'activities', name, date, time: stop.time }, stopCost(stop, trip))
+      stop.tasks?.forEach((task, j) => {
+        add({ key: `${key}/task-${j + 1}`, category: 'tasks', name: task.title, date, time: stop.time, stop: name }, perPerson(task, trip))
+      })
+    })
     const end = day.end?.travel
     if (end) {
       const name = dayEndPoint(day, trip)?.point.name ?? ''
-      add({ category: 'travel', name, date, time: day.end?.time, mode: end.mode, line: end.line }, perPerson(end, trip))
+      add({ key: `${date}/end/travel`, category: 'travel', name, date, time: day.end?.time, mode: end.mode, line: end.line }, perPerson(end, trip))
     }
   }
   const { accommodations = [], transports = [], reservations = [] } = trip.logistics ?? {}
@@ -123,16 +130,16 @@ export function costItems(trip: Trip): CostItem[] {
   const dateOf = (value?: string) => value?.slice(0, 10)
   const timeOf = (value?: string) => value?.slice(11, 16) || undefined
   for (const a of accommodations) {
-    add({ category: 'accommodations', name: a.name, date: dateOf(a.checkIn), logistics: { kind: 'accommodation', id: a.id } }, perPerson(a, trip), logistics)
+    add({ key: `accommodation/${a.id}`, category: 'accommodations', name: a.name, date: dateOf(a.checkIn), logistics: { kind: 'accommodation', id: a.id } }, perPerson(a, trip), logistics)
   }
   for (const t of transports) {
     add({
-      category: 'transports', name: t.title, date: dateOf(t.departure) ?? t.validFrom, time: timeOf(t.departure),
+      key: `transport/${t.id}`, category: 'transports', name: t.title, date: dateOf(t.departure) ?? t.validFrom, time: timeOf(t.departure),
       logistics: { kind: 'transport', id: t.id },
     }, perPerson(t, trip), logistics)
   }
   for (const r of reservations.filter((r) => !booked.has(r.id))) {
-    add({ category: 'reservations', name: r.title, date: r.date, time: r.time, logistics: { kind: 'reservation', id: r.id } }, perPerson(r, trip), logistics)
+    add({ key: `reservation/${r.id}`, category: 'reservations', name: r.title, date: r.date, time: r.time, logistics: { kind: 'reservation', id: r.id } }, perPerson(r, trip), logistics)
   }
   logistics.sort((a, b) => (a.date ?? '\uffff').localeCompare(b.date ?? '\uffff') || (a.time ?? '').localeCompare(b.time ?? ''))
   return [...items, ...logistics]

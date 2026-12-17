@@ -1,26 +1,39 @@
+import { useMemo } from 'react'
 import { Link, type To } from 'react-router'
 import Price from '../../components/Price.tsx'
 import { perPersonLabel } from '../../components/price-label.ts'
 import { transportElementId } from '../../components/travel-icons.ts'
 import { useTrip } from '../../data/trip-context.ts'
 import { useI18n, type Lang } from '../../i18n/i18n.ts'
-import { type CostCategory, type CostItem, costItems, dayCost, missingPrices, travelers, tripCost } from '../../model/budget.ts'
+import { type CostCategory, type CostItem, costItems, missingPrices, travelers } from '../../model/budget.ts'
 import { countDays, formatDate, formatPrice, locale } from '../../model/format.ts'
 import type { Trip } from '../../model/trip.gen.ts'
 import Bar from './budget/Bar.tsx'
+import { useExcluded } from './budget/excluded.ts'
 import styles from './Budget.module.css'
 
 const formatPercent = (ratio: number, lang: Lang) =>
   new Intl.NumberFormat(locale(lang), { style: 'percent', maximumFractionDigits: 0 }).format(ratio)
 
-function Total() {
+interface Costs {
+  /** Every record with a cost. */
+  items: CostItem[]
+  /** The ones counted in the totals: not excluded. */
+  included: CostItem[]
+  excluded: ReturnType<typeof useExcluded>
+}
+
+const sumOf = (items: CostItem[]) => items.reduce((sum, item) => sum + item.amount, 0)
+
+function Total({ included, items, excluded }: Costs) {
   const { trip } = useTrip()
   const { lang, t } = useI18n()
-  const { total } = tripCost(trip)
+  const total = sumOf(included)
   const price = formatPrice(total, trip.trip, lang)
   const perDay = total / countDays(trip.trip.startDate, trip.trip.endDate)
   const count = travelers(trip)
   const group = formatPrice(total * count, trip.trip, lang)
+  const left = items.length - included.length
   return (
     <section className={styles.total}>
       <h2 className={styles.totalLabel}>{perPersonLabel('budget.total', trip, t)}</h2>
@@ -30,6 +43,12 @@ function Total() {
       {total > 0 && count > 1 && (
         <p className={styles.perDay}>
           {t('budget.groupTotal', { amount: [group.main, group.converted].filter(Boolean).join(' '), count })}
+        </p>
+      )}
+      {left > 0 && (
+        <p className={styles.excludedNote}>
+          {t(left === 1 ? 'budget.excluded.one' : 'budget.excluded.other', { count: left })}
+          <button type="button" className={styles.includeAll} onClick={excluded.includeAll}>{t('budget.includeAll')}</button>
         </p>
       )}
     </section>
@@ -45,39 +64,45 @@ function itemLink(item: CostItem, slug: string): To {
   return { pathname: `/${slug}/logistics`, hash }
 }
 
-/** One record of a category: when, what (and where it goes or belongs), how much. */
-function CostRow({ item }: { item: CostItem }) {
+/**
+ * One record of a category: when, what (and where it goes or belongs), how much. The price is a switch: off, the
+ * record is struck through and left out of every total.
+ */
+function CostRow({ item, counted, onToggle }: { item: CostItem; counted: boolean; onToggle: () => void }) {
   const { slug } = useTrip()
   const { lang, t } = useI18n()
   const title = item.category === 'travel' ? item.line ?? t(`budget.mode.${item.mode ?? 'other'}`) : item.name
   const sub = item.category === 'travel' ? t('budget.itemTo', { name: item.name }) : item.stop
   return (
-    <Link className={styles.item} to={itemLink(item, slug)}>
-      {item.date && (
-        <span className={styles.itemWhen}>
-          <span className={styles.date}>{formatDate(item.date, lang, 'short')}</span>
-          {item.time && ` ${item.time}`}
-        </span>
-      )}
-      <span className={styles.itemName}>{title}</span>
-      {sub && <span className={styles.itemSub}>{sub}</span>}
-      <span className={styles.itemPrice}><Price amount={item.amount} /></span>
-    </Link>
+    <div className={counted ? styles.item : `${styles.item} ${styles.excluded}`}>
+      <Link className={styles.itemLink} to={itemLink(item, slug)}>
+        {item.date && (
+          <span className={styles.itemWhen}>
+            <span className={styles.date}>{formatDate(item.date, lang, 'short')}</span>
+            {item.time && ` ${item.time}`}
+          </span>
+        )}
+        <span className={styles.itemName}>{title}</span>
+        {sub && <span className={styles.itemSub}>{sub}</span>}
+      </Link>
+      <label className={styles.itemToggle}>
+        <Price amount={item.amount} />
+        <input type="checkbox" checked={counted} onChange={onToggle} aria-label={t('budget.countItem', { name: title })} />
+      </label>
+    </div>
   )
 }
 
 /** The total of each category; tap one to see the records that add up to it. */
-function ByCategory() {
-  const { trip } = useTrip()
+function ByCategory({ items, included, excluded }: Costs) {
   const { lang, t } = useI18n()
-  const { total } = tripCost(trip)
-  const items = costItems(trip)
+  const total = sumOf(included)
   const rows = categories
     .map((category) => {
       const list = items.filter((item) => item.category === category)
-      return { category, list, amount: list.reduce((sum, item) => sum + item.amount, 0) }
+      return { category, list, amount: sumOf(list.filter((item) => !excluded.excluded.has(item.key))) }
     })
-    .filter(({ amount }) => amount > 0)
+    .filter(({ list }) => list.length > 0)
   return (
     <section>
       <h2 className={styles.heading}>{t('budget.byCategory')}</h2>
@@ -91,14 +116,14 @@ function ByCategory() {
                   <Price amount={amount} />
                 </span>
                 <span className={styles.share}>
-                  <Bar ratio={amount / total} />
-                  <span className={styles.percent}>{formatPercent(amount / total, lang)}</span>
+                  <Bar ratio={total > 0 ? amount / total : 0} />
+                  <span className={styles.percent}>{formatPercent(total > 0 ? amount / total : 0, lang)}</span>
                 </span>
               </summary>
               <ul className={styles.items} aria-label={t(`budget.category.${category}`)}>
-                {list.map((item, i) => (
-                  <li key={i}>
-                    <CostRow item={item} />
+                {list.map((item) => (
+                  <li key={item.key}>
+                    <CostRow item={item} counted={!excluded.excluded.has(item.key)} onToggle={() => excluded.toggle(item.key)} />
                   </li>
                 ))}
               </ul>
@@ -110,10 +135,15 @@ function ByCategory() {
   )
 }
 
-function ByDay() {
+function ByDay({ included }: Costs) {
   const { slug, trip } = useTrip()
   const { lang, t } = useI18n()
-  const days = trip.days.map((day) => ({ day, cost: dayCost(day, trip) }))
+  const days = trip.days.map((day) => {
+    const of = (category: CostCategory) =>
+      sumOf(included.filter((item) => !item.logistics && item.date === day.date && item.category === category))
+    const cost = { stops: of('activities'), tasks: of('tasks'), travel: of('travel') }
+    return { day, cost: { ...cost, total: cost.stops + cost.tasks + cost.travel } }
+  })
   const max = Math.max(...days.map(({ cost }) => cost.total))
   const money = (amount: number) => formatPrice(amount, trip.trip, lang).main
   return (
@@ -194,17 +224,19 @@ function Note() {
 }
 
 export default function Budget() {
-  const { trip } = useTrip()
+  const { slug, trip } = useTrip()
   const { t } = useI18n()
-  const empty = tripCost(trip).total === 0
+  const excluded = useExcluded(slug)
+  const items = useMemo(() => costItems(trip), [trip])
+  const costs: Costs = { items, included: items.filter((item) => !excluded.excluded.has(item.key)), excluded }
   return (
     <>
       <h1>{t('budget.title')}</h1>
-      <Total />
-      {empty ? <p className={styles.empty}>{t('budget.empty')}</p> : (
+      <Total {...costs} />
+      {items.length === 0 ? <p className={styles.empty}>{t('budget.empty')}</p> : (
         <>
-          <ByCategory />
-          <ByDay />
+          <ByCategory {...costs} />
+          <ByDay {...costs} />
         </>
       )}
       <MissingPrices />
