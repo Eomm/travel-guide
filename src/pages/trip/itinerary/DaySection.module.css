@@ -201,3 +201,50 @@
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
+
+/* "now" on the line of today: the signal color, the only place where it moves */
+.now {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+}
+
+.nowDot {
+  position: relative;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin-inline: 5px; /* 16px + 2 × 3px border, centered in the 32px column */
+  border: 3px solid var(--color-bg);
+  border-radius: 50%;
+  background: var(--color-signal);
+  box-sizing: content-box;
+}
+
+.nowDot::after {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--color-signal);
+  content: '';
+  animation: pulse 2.4s var(--ease-out) infinite;
+}
+
+@keyframes pulse {
+  to {
+    opacity: 0;
+    transform: scale(2.4);
+  }
+}
+
+.nowLabel {
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-signal);
+  color: var(--color-on-signal);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}

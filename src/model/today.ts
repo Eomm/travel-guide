@@ -15,3 +15,18 @@ export function defaultDay(dates: string[], start: string, end: string, today: s
   if (today < start || today > end) return dates[0]
   return dates.find((date) => date > today) ?? dates.filter((date) => date < today).at(-1)
 }
+
+/** `HH:MM` (24 h) of `now` in an IANA timezone. */
+export function timeIn(timeZone: string, now = new Date()): string {
+  return new Intl.DateTimeFormat('en-GB', { timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(now)
+}
+
+/**
+ * Where "now" falls among the stops of today (`times`: their `HH:MM`, undefined when not set): the index of
+ * the first stop still to come, `times.length` when they are all past, undefined when no stop has a time.
+ */
+export function nowIndex(times: (string | undefined)[], now: string): number | undefined {
+  if (times.every((time) => time === undefined)) return undefined
+  const next = times.findIndex((time) => time !== undefined && time > now)
+  return next === -1 ? times.length : next
+}

@@ -11,7 +11,7 @@ import { dayRouteUrl, placeUrl } from '../../../model/maps.ts'
 import {
   dayEndLeg, type DayEndPoint, dayLegs, type Point, stopNumbers, dayStartPoint, type DayStartPoint, estimatedDeparture, type Segment,
 } from '../../../model/points.ts'
-import { todayIn } from '../../../model/today.ts'
+import { nowIndex, timeIn, todayIn } from '../../../model/today.ts'
 import type { Day, Stop } from '../../../model/trip.gen.ts'
 import { coords, mapsKey } from '../../../components/map/map.ts'
 import DayMap, { mapElementId, type StopFocus } from './DayMap.tsx'
@@ -168,6 +168,30 @@ function useStopHighlight() {
   return { highlighted, select }
 }
 
+/** The time in the trip timezone, updated every minute; undefined when `enabled` is false (not today). */
+function useNow(timeZone: string, enabled: boolean): string | undefined {
+  const [now, setNow] = useState(() => timeIn(timeZone))
+  useEffect(() => {
+    if (!enabled) return
+    const update = () => setNow(timeIn(timeZone))
+    update()
+    const interval = window.setInterval(update, 30_000)
+    return () => window.clearInterval(interval)
+  }, [timeZone, enabled])
+  return enabled ? now : undefined
+}
+
+/** The current time on the line of today, between the stops already started and the next one. */
+function NowRow({ time }: { time: string }) {
+  const { t } = useI18n()
+  return (
+    <li className={styles.now}>
+      <span className={styles.nowDot} />
+      <span className={styles.nowLabel}>{t('itinerary.now', { time })}</span>
+    </li>
+  )
+}
+
 /** One day: heading, route link, map, start point, stops with the travel legs between them, end point, recap. */
 export default function DaySection({ day }: { day: Day }) {
   const { trip } = useTrip()
@@ -178,6 +202,11 @@ export default function DaySection({ day }: { day: Day }) {
   const numbers = stopNumbers(day)
   const date = formatDate(day.date, lang, 'long')
   const routeKm = useRouteKm()
+  const isToday = day.date === todayIn(trip.trip.timezone)
+  const now = useNow(trip.trip.timezone, isToday)
+  // where the "now" marker goes on the line: before the first stop still to come
+  const nowAt = now === undefined ? undefined : nowIndex(legs.map((leg) => (leg.stop.via ? undefined : leg.stop.time)), now)
+  const nowRow = (index: number) => (now !== undefined && nowAt === index ? <NowRow key="now" time={now} /> : null)
   const { highlighted, select } = useStopHighlight()
   // the stop to center the map on, for this day only
   const [focus, setFocus] = useState<StopFocus & { date: string }>()
@@ -198,10 +227,11 @@ export default function DaySection({ day }: { day: Day }) {
         <h1 className={styles.heading}>
           <span className={styles.date}>
             {date}
-            {day.date === todayIn(trip.trip.timezone) && <>{' '}<span className={styles.today}>{t('itinerary.today')}</span></>}
+            {isToday && <>{' '}<span className={styles.today}>{t('itinerary.today')}</span></>}
           </span>
           {day.title && <span className={styles.title}>{day.title}</span>}
         </h1>
+        {day.notes && <Markdown className={styles.notes} text={day.notes} />}
         {route && (
           <a className={styles.route} href={route} target="_blank" rel="noreferrer">
             <RouteIcon />
@@ -210,14 +240,14 @@ export default function DaySection({ day }: { day: Day }) {
         )}
         <DayMap start={start?.point} legs={legs} numbers={numbers} endLeg={endLeg} onSelectStop={(i) => select(stopElementId(legs[i].stop, i))}
           focus={dayFocus} />
-        {day.notes && <Markdown className={styles.notes} text={day.notes} />}
         <ol className={styles.timeline} aria-label={t('itinerary.stopsOf', { date })}>
           {start && (
             <li>
               <StartRow start={start} estimate={estimatedDeparture(day)} notes={day.start?.notes} />
             </li>
           )}
-          {legs.map((leg, i) => (
+          {legs.map((leg, i) => [
+            nowRow(i),
             <li key={leg.stop.id ?? i}>
               <TravelLeg leg={leg} />
               {leg.stop.via ? (
@@ -227,8 +257,9 @@ export default function DaySection({ day }: { day: Day }) {
                   number={numbers[i]} highlighted={highlighted === stopElementId(leg.stop, i)}
                   onShowOnMap={mapsKey && coords(leg.to) ? () => showOnMap(i) : undefined} />
               )}
-            </li>
-          ))}
+            </li>,
+          ])}
+          {nowRow(legs.length)}
           {endLeg && (
             <li>
               <TravelLeg leg={endLeg} />

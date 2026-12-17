@@ -66,20 +66,18 @@ export default function StopCard({ stop, point, date, id, highlighted, number, o
   const tracks = (stop.audio ?? []).map((track) => playerTrack(track, slug, point.name, trip.trip.title)).filter((track) => !!track)
   return (
     <article id={id} className={highlighted ? `${styles.card} ${styles.highlighted}` : styles.card}>
-      {(number !== undefined || stop.time || reservation) && (
-        <p className={styles.top}>
-          {number !== undefined && (onShowOnMap ? (
-            <button type="button" className={`${styles.number} ${styles.numberButton}`} onClick={onShowOnMap}
-              aria-label={t('itinerary.showOnMap', { number, name: point.name })}>
-              {number}
-            </button>
-          ) : <span className={styles.number}>{number}</span>)}
-          {stop.time && <span className={styles.time}>{stop.time}</span>}
-          {reservation && <span className={styles.badge}>{t('itinerary.booked')}</span>}
-        </p>
-      )}
+      {number !== undefined && (onShowOnMap ? (
+        <button type="button" className={`${styles.number} ${styles.numberButton}`} onClick={onShowOnMap}
+          aria-label={t('itinerary.showOnMap', { number, name: point.name })}>
+          {number}
+        </button>
+      ) : <span className={styles.number}>{number}</span>)}
+      {/* time and name on one line, like a departure board */}
       <h2 className={styles.name}>
-        {place ? <Link to={`/${slug}/places/${encodeURIComponent(place.id)}`}>{point.name}</Link> : point.name}
+        {stop.time && <span className={styles.time}>{stop.time}</span>}
+        <span className={styles.nameText}>
+          {place ? <Link to={`/${slug}/places/${encodeURIComponent(place.id)}`}>{point.name}</Link> : point.name}
+        </span>
       </h2>
       {(place?.category || place?.description) && (
         <p className={styles.description}>
@@ -96,8 +94,9 @@ export default function StopCard({ stop, point, date, id, highlighted, number, o
       {hours && <HoursWarning problem={hours} />}
       {reservation && (
         <p className={styles.booking}>
+          <span className={styles.badge}>{t('itinerary.booked')}</span>
           {reservation.title}
-          {reservation.time && ` · ${reservation.time}`}
+          {reservation.time && reservation.time !== stop.time && <span>{reservation.time}</span>}
         </p>
       )}
       {stop.notes && <Markdown className={styles.notes} text={stop.notes} />}

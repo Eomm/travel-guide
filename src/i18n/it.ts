@@ -89,6 +89,7 @@ export const it = {
   'itinerary.endStay': 'il tuo alloggio',
   'itinerary.endNextStart': 'partenza del giorno dopo',
   'itinerary.today': 'Oggi',
+  'itinerary.now': 'Adesso, {time}',
   'itinerary.audioGuides.one': 'Audioguida',
   'itinerary.audioGuides.other': '{count} audioguide',
   'itinerary.audioGuidesOf': 'Audioguide di {name}',
