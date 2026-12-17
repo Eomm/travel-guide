@@ -127,6 +127,14 @@ export const RouteIcon = () => (
   </Icon>
 )
 
+/** A road sign with a turn: directions between two points. */
+export const DirectionsIcon = () => (
+  <Icon>
+    <path d="M12 2.5 21.5 12 12 21.5 2.5 12Z" />
+    <path d="M9.5 14.5V12a1.5 1.5 0 0 1 1.5-1.5h4M13 8.5l2 2-2 2" />
+  </Icon>
+)
+
 export const FlagIcon = () => (
   <Icon>
     <path d="M5 21V4M5 4h12l-2.5 4.5L17 13H5" />

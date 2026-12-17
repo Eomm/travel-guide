@@ -640,14 +640,14 @@
         },
         {
           id: 'd1-shinagawa', time: '09:05', placeId: 'shinagawa-station', durationMin: 25,
-          travel: { mode: 'train', line: 'Keikyū Airport Line', durationMin: 20, price: 330 },
+          travel: { mode: 'train', line: 'Keikyū Airport Line', from: 'Haneda Terminal 3', to: 'Shinagawa', durationMin: 20, price: 330 },
           notes: "Comprate un **ekiben** (bento da treno) per il pranzo a bordo.",
         },
         {
           id: 'd1-hiroshima', time: '13:30', placeId: 'hiroshima-station', durationMin: 20,
           travel: {
             // the ticket is a transport of the logistics: its price is counted there
-            mode: 'train', line: "Tōkaidō + San'yō Shinkansen (Nozomi)", durationMin: 232, transportId: 'shinkansen-out',
+            mode: 'train', line: "Tōkaidō + San'yō Shinkansen Nozomi", from: 'Shinagawa', to: 'Hiroshima', durationMin: 232, transportId: 'shinkansen-out',
             notes: 'Sedete dal lato E (a destra) per vedere il Fuji.',
           },
         },
@@ -684,7 +684,7 @@
         },
         {
           id: 'd2-carp', time: '18:00', placeId: 'mazda-stadium', durationMin: 210, bookedId: 'res-carp',
-          travel: { mode: 'tram', line: 'Hiroden linea 2 o 6 fino a Hiroshima Station', durationMin: 35, price: 240, notes: 'Poi 10 minuti a piedi. Arrivate un\'ora prima per il bento allo stadio.' },
+          travel: { mode: 'tram', line: 'Hiroden linea 2 o 6', from: 'Genbaku Dome-mae', to: 'Hiroshima-eki', durationMin: 35, price: 240, notes: 'Poi 10 minuti a piedi. Arrivate un\'ora prima per il bento allo stadio.' },
         },
       ],
       end: { accommodationId: 'rihga-royal', time: '22:00', travel: { mode: 'taxi', durationMin: 15, price: 1800, priceFor: 'group' } },
@@ -745,7 +745,7 @@
         // a trip with changes: each station is a point of passage (via), with the travel to reach it,
         // so every travel gets its own directions and its own line on the map
         // the train is covered by a pass of the logistics: no price here, the pass price is counted there
-        { placeId: 'onomichi-station', via: true, travel: { mode: 'train', line: "JR San'yō Line (treno locale)", durationMin: 85, transportId: 'setouchi-pass' } },
+        { placeId: 'onomichi-station', via: true, travel: { mode: 'train', line: "JR San'yō Line (treno locale)", from: 'Hiroshima', to: 'Onomichi', durationMin: 85, transportId: 'setouchi-pass' } },
         { placeId: 'senkoji-ropeway-sanroku', via: true, travel: { mode: 'walk', durationMin: 15 } },
         {
           id: 'd5-park', time: '10:00', placeId: 'senkoji-park', durationMin: 45,
@@ -775,7 +775,7 @@
       title: 'Kure e la Yamato',
       // no start: the itinerary shows the departure estimated from the first stop (10:00 - 45 min = ≈ 09:15)
       stops: [
-        { id: 'd6-yamato', time: '10:00', placeId: 'yamato-museum', durationMin: 150, travel: { mode: 'train', line: 'JR Kure Line (rapido Aki-Rapid)', durationMin: 45, transportId: 'setouchi-pass', notes: 'Poi 5 minuti a piedi dalla stazione di Kure.' } },
+        { id: 'd6-yamato', time: '10:00', placeId: 'yamato-museum', durationMin: 150, travel: { mode: 'train', line: 'JR Kure Line (rapido Aki-Rapid)', from: 'Hiroshima', to: 'Kure', durationMin: 45, transportId: 'setouchi-pass', notes: 'Poi 5 minuti a piedi dalla stazione di Kure.' } },
         { id: 'd6-kujira', time: '12:45', placeId: 'tetsu-no-kujira', durationMin: 75, travel: { mode: 'walk', durationMin: 3, distanceKm: 0.2 } },
         // Mitaki-dera closes at 17:00: on purpose, to show the opening-hours warning on the stop card.
         {
@@ -800,7 +800,7 @@
         {
           id: 'd7-shinagawa', time: '13:30', placeId: 'shinagawa-station', durationMin: 15,
           travel: {
-            mode: 'train', line: "San'yō + Tōkaidō Shinkansen (Nozomi)", durationMin: 230, transportId: 'shinkansen-back',
+            mode: 'train', line: "San'yō + Tōkaidō Shinkansen Nozomi", from: 'Hiroshima', to: 'Shinagawa', durationMin: 230, transportId: 'shinkansen-back',
             notes: 'Questa volta il Fuji è a sinistra (lato A).',
           },
         },
@@ -808,7 +808,7 @@
       end: {
         placeId: 'haneda-t3',
         time: '14:15',
-        travel: { mode: 'train', line: 'Keikyū Airport Line', durationMin: 20, price: 330 },
+        travel: { mode: 'train', line: 'Keikyū Airport Line', from: 'Shinagawa', to: 'Haneda Terminal 3', durationMin: 20, price: 330 },
         notes: 'Per un volo internazionale serale: check-in almeno 3 ore prima. Al Terminal 3 c\'è la passeggiata Edo Market Place per gli ultimi acquisti.',
       },
     },

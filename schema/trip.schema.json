@@ -480,7 +480,15 @@
           "$ref": "#/$defs/priceFor"
         },
         "line": {
-          "description": "Line / service name, e.g. JR Sanyo Line.",
+          "description": "Line / service name, e.g. JR Sanyo Line. The stations go in from and to.",
+          "type": "string"
+        },
+        "from": {
+          "description": "Where you get on: station, stop, pier (e.g. Shinagawa). Shown as 'from → to' under the line.",
+          "type": "string"
+        },
+        "to": {
+          "description": "Where you get off: station, stop, pier (e.g. Okachimachi).",
           "type": "string"
         },
         "transportId": {

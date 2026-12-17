@@ -1,5 +1,6 @@
 import { ItemPrice } from '../../../components/Price.tsx'
 import { Link } from 'react-router'
+import { DirectionsIcon } from '../../../components/icons.tsx'
 import { modeIcons, transportElementId, transportIcons } from '../../../components/travel-icons.ts'
 import { useTrip } from '../../../data/trip-context.ts'
 import { useI18n } from '../../../i18n/i18n.ts'
@@ -25,6 +26,8 @@ export default function TravelLeg({ leg }: { leg: Segment }) {
   const directions = from && directionsUrl(from, to, travel?.mode)
   if (!travel && !directions) return null
   const Icon = modeIcons[travel?.mode ?? 'other']
+  const mode = travel && t(`itinerary.mode.${travel.mode}`)
+  const stations = travel?.from || travel?.to ? `${travel.from ?? '…'} → ${travel.to ?? '…'}` : undefined
   return (
     // the mode draws the segment of the day line: dotted on foot or by bike, solid on a vehicle
     <div className={styles.leg} data-mode={travel?.mode ?? 'other'}>
@@ -33,13 +36,25 @@ export default function TravelLeg({ leg }: { leg: Segment }) {
       </span>
       <div className={styles.body}>
         {travel && (
-          <p className={styles.facts}>
-            <strong>{t(`itinerary.mode.${travel.mode}`)}</strong>
-            {travel.line && <span>{travel.line}</span>}
-            {travel.durationMin !== undefined && <span>{formatDuration(travel.durationMin, lang)}</span>}
-            {distance && <span>{kmText(distance, lang, t)}</span>}
-            <ItemPrice item={travel} />
-          </p>
+          <>
+            {/* what to take, and for how long: the duration lines up on the right, a column down the day */}
+            <p className={styles.head}>
+              {travel.line ? (
+                <span className={styles.title}>
+                  <span className={styles.visuallyHidden}>{mode}: </span>
+                  {travel.line}
+                </span>
+              ) : <span className={styles.title}>{mode}</span>}
+              {travel.durationMin !== undefined && <span className={styles.duration}>{formatDuration(travel.durationMin, lang)}</span>}
+            </p>
+            {(stations || distance || travel.price !== undefined) && (
+              <p className={styles.facts}>
+                {stations && <span className={styles.stations}>{stations}</span>}
+                {distance && <span>{kmText(distance, lang, t)}</span>}
+                <ItemPrice item={travel} />
+              </p>
+            )}
+          </>
         )}
         {transport && (
           <Link className={styles.transport} to={`/${slug}/logistics#${transportElementId(transport.id)}`}
@@ -52,8 +67,8 @@ export default function TravelLeg({ leg }: { leg: Segment }) {
       </div>
       {directions && (
         <a className={styles.directions} href={directions} target="_blank" rel="noreferrer"
-          aria-label={t('itinerary.directionsTo', { name: to.name })}>
-          {t('itinerary.directions')}
+          aria-label={t('itinerary.directionsTo', { name: to.name })} title={t('itinerary.directions')}>
+          <DirectionsIcon />
         </a>
       )}
     </div>

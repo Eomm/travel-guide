@@ -124,6 +124,14 @@ Each day is drawn as a route: `start` → stop 1 → stop 2 … → `end`. Each 
 to the end uses `end.travel.mode`), mapped to Google Maps travel modes (walk → walking; train/subway/bus/tram/ferry →
 transit; taxi/car → driving; bike → bicycling; cablecar/flight/other → straight line). A leg without `travel` is drawn as a straight line.
 
+A travel names the service in `line` and the stations in `from` (where you get on) and `to` (where you get
+off): the itinerary shows the line, then `from → to` with the distance and price, and the duration on the right.
+Keep the stations out of `line`; a change of line is a point of passage (`via: true`), not a `+` in `line`.
+
+```json5
+travel: { mode: 'train', line: 'JR Yamanote Line', from: 'Shinagawa', to: 'Okachimachi', durationMin: 40, price: 210 },
+```
+
 The day recap shows the walking km: the sum of `distanceKm` of the `walk` legs, the leg to the `end` included.
 When `distanceKm` is missing, the build computes it from the route service, or from the straight-line distance × 1.3 as a fallback.
 

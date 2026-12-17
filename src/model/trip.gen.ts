@@ -305,9 +305,17 @@ export interface Travel {
   price?: Price
   priceFor?: PriceFor
   /**
-   * Line / service name, e.g. JR Sanyo Line.
+   * Line / service name, e.g. JR Sanyo Line. The stations go in from and to.
    */
   line?: string
+  /**
+   * Where you get on: station, stop, pier (e.g. Shinagawa). Shown as 'from → to' under the line.
+   */
+  from?: string
+  /**
+   * Where you get off: station, stop, pier (e.g. Okachimachi).
+   */
+  to?: string
   /**
    * Reference to logistics.transports[].id: the flight, train or pass used for this move (e.g. a rail pass). Its price stays in the logistics; the travel price is what is paid on top.
    */
