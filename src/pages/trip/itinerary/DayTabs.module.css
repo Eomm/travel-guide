@@ -4,7 +4,23 @@
   margin: 0 calc(-1 * var(--gutter));
   overflow-x: auto;
   overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: var(--gutter);
   scrollbar-width: none;
+  /* the chips fade under the edges: there is more to scroll */
+  mask-image: linear-gradient(to right, transparent, #000 var(--gutter), #000 calc(100% - var(--gutter)), transparent);
+}
+
+/* with a mouse: a thin scrollbar to drag */
+@media (pointer: fine) {
+  .bar {
+    padding-bottom: var(--space-1);
+    scrollbar-width: thin;
+  }
+}
+
+.chips > li {
+  scroll-snap-align: start;
 }
 
 .chips {

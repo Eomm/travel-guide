@@ -21,6 +21,24 @@ export default function DayTabs({ active }: { active?: string }) {
     scroller.scrollLeft = tab.offsetLeft - (scroller.clientWidth - tab.offsetWidth) / 2
   }, [active])
 
+  // a mouse wheel scrolls vertically, and the bar has no visible scrollbar on touch: turn the wheel into a
+  // horizontal scroll of the days, and give it back to the page at either end
+  useEffect(() => {
+    const scroller = bar.current
+    if (!scroller) return
+    const onWheel = (event: WheelEvent) => {
+      if (event.ctrlKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return
+      const delta = event.deltaMode === WheelEvent.DOM_DELTA_LINE ? event.deltaY * 16 : event.deltaY
+      const max = scroller.scrollWidth - scroller.clientWidth
+      const next = Math.min(max, Math.max(0, scroller.scrollLeft + delta))
+      if (next === scroller.scrollLeft) return
+      event.preventDefault()
+      scroller.scrollLeft = next
+    }
+    scroller.addEventListener('wheel', onWheel, { passive: false })
+    return () => scroller.removeEventListener('wheel', onWheel)
+  }, [])
+
   return (
     <nav ref={bar} className={styles.bar} aria-label={t('itinerary.days')}>
       <ul className={styles.chips}>
