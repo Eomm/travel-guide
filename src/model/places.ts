@@ -32,7 +32,7 @@ export const onlyVia = (uses: PlaceUse[] | undefined) => !!uses?.length && uses.
 export const normalizeText = (text: string) =>
   text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim()
 
-export const knownCategories = ['see', 'food', 'shop', 'fun', 'hotel', 'info']
+const knownCategories = ['see', 'food', 'shop', 'fun', 'hotel', 'info']
 
 /** Categories are free strings: the known ones are translated, the others shown with the first letter capitalised. */
 export const categoryLabel = (category: string, t: I18n['t']) =>

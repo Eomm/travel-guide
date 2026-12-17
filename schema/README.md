@@ -157,8 +157,8 @@ stop.
 
 ## Generated code
 
-`src/model/trip.gen.ts` (TypeScript types) and `src/model/validate-trip.gen.js` (a precompiled Ajv validator,
-so the browser doesn't compile the schema) are generated from `trip.schema.json`. After changing the schema run
+`src/model/trip.gen.ts` (TypeScript types) and `src/model/validate-trip.gen.js` (a precompiled Ajv
+validator) are generated from `trip.schema.json`. After changing the schema run
 `npm run gen` and commit the result. In the types, `x-` keys are typed as
 `` [k: `x-${string}`]: unknown ``, so typos in known keys are still type errors.
 

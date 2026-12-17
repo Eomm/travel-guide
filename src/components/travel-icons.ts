@@ -1,4 +1,4 @@
-// The icon of each travel mode and transport type, shared by the itinerary, the logistics and the Planner.
+// The icon of each travel mode and transport type, shared by the itinerary and the logistics.
 import type { ComponentType } from 'react'
 import type { Transport, Travel } from '../model/trip.gen.ts'
 import { BikeIcon, BusIcon, CableCarIcon, CarIcon, FerryIcon, FlightIcon, RouteIcon, TicketIcon, TrainIcon, WalkIcon } from './icons.tsx'

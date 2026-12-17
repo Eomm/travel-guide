@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 A personal travel guide: a static React 19 + Vite SPA (react-router, deployed to GitHub Pages under `/travel-guide/`)
 whose content is one JSON5 file per trip. `README.md` and `schema/README.md` are detailed and authoritative; read
-them before changing trip data, the schema, the Planner, audio or maps.
+them before changing trip data, the schema, audio or maps.
 
 ## Commands
 
@@ -47,7 +47,7 @@ Build and install (this machine has no Android SDK or JDK: use Docker):
 
 Never delete the `travel-guide-android-home` volume and never mix Docker and Android Studio builds: an APK signed
 with another key fails with `INSTALL_FAILED_UPDATE_INCOMPATIBLE`, and uninstalling to fix it deletes the app's
-data (Planner drafts), so ask the user first. Never build the APK in CI or commit it (`*.apk` and the copied site
+data, so ask the user first. Never build the APK in CI or commit it (`*.apk` and the copied site
 `android/app/src/main/assets/public` are git-ignored): its trips are plain JSON. After changing
 `assets/icon-*.svg` run `npm run android:icons` and commit the generated `android/app/src/main/res` files.
 
@@ -64,20 +64,16 @@ and every referenced file under the base path. The app fetches these at runtime 
 (`loadTripIndex`, `loadTrip`); trip data is never imported into the JS bundle. `check:trips` uses the same loader.
 
 **Schema is the source of truth.** `schema/trip.schema.json` → `npm run gen` → `src/model/trip.gen.ts` (types) and
-`src/model/validate-trip.gen.js` (precompiled Ajv validator so the browser doesn't compile the schema). Never edit
-`*.gen.*`; after any schema change run `npm run gen` and commit the output (CI fails otherwise). Unknown keys are
+`src/model/validate-trip.gen.js` (precompiled Ajv validator). Never edit `*.gen.*`; after any schema change run `npm run gen` and commit the output (CI fails otherwise). Unknown keys are
 rejected; custom data uses `x-` keys. Rules JSON Schema can't express live in `src/model/checks.ts`, which is shared
-by the build, `check:trips`, and the in-browser Planner, so they must stay isomorphic (no Node APIs in `src/model/`).
+by the build and `check:trips`. Keep `src/model/` free of Node APIs: the app imports it too.
 
 **`src/model/`** holds pure, UI-free domain logic used by both the app and the scripts: validation/issues, checks,
-opening hours, budget rules, geo/route helpers, formatting, and `edit.ts` (pure trip mutations used by the Planner).
+opening hours, budget rules, geo/route helpers, and formatting.
 
 **App.** `/` lists trips; `/:slug` is `src/pages/TripLayout.tsx`, which loads the trip once and provides it via
 `useTrip()` (`src/data/trip-context.ts`) to the tab pages in `src/pages/trip/` (itinerary, places, logistics,
-budget, resources). `/plan/...` is the Planner: `src/pages/planner/` (UI) + `src/planner/` (state via `usePlanner()`, drafts in
-`localStorage` keyed `travel-guide.planner.<slug>`, import/export). It edits a trip in the browser, re-runs the
-same validation after each change, and exports a `trip.json` the user commits by hand. An app-wide audio player
-(`src/audio/`) keeps playing across pages.
+budget, resources). An app-wide audio player (`src/audio/`) keeps playing across pages.
 
 **Audio guides.** A track has `src` (a file) or `script` (text). `npm run audio` (`scripts/generate-audio.ts`,
 `scripts/tts.ts`) renders scripts with Ollama into `trips/<slug>/audio/tts/<sha256>.mp3` (hash of model, voice,
