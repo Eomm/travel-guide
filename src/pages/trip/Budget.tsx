@@ -68,7 +68,7 @@ function itemLink(item: CostItem, slug: string): To {
  * One record of a category: when, what (and where it goes or belongs), how much. The price is a switch: off, the
  * record is struck through and left out of every total.
  */
-function CostRow({ item, counted, onToggle }: { item: CostItem; counted: boolean; onToggle: () => void }) {
+function CostRow({ item, counted, onToggle, withDate }: { item: CostItem; counted: boolean; onToggle: () => void; withDate: boolean }) {
   const { slug } = useTrip()
   const { lang, t } = useI18n()
   const title = item.category === 'travel' ? item.line ?? t(`budget.mode.${item.mode ?? 'other'}`) : item.name
@@ -76,10 +76,11 @@ function CostRow({ item, counted, onToggle }: { item: CostItem; counted: boolean
   return (
     <div className={counted ? styles.item : `${styles.item} ${styles.excluded}`}>
       <Link className={styles.itemLink} to={itemLink(item, slug)}>
-        {item.date && (
+        {((withDate && item.date) || item.time) && (
           <span className={styles.itemWhen}>
-            <span className={styles.date}>{formatDate(item.date, lang, 'short')}</span>
-            {item.time && ` ${item.time}`}
+            {withDate && item.date && <span className={styles.date}>{formatDate(item.date, lang, 'short')}</span>}
+            {withDate && item.date && item.time && ' '}
+            {item.time}
           </span>
         )}
         <span className={styles.itemName}>{title}</span>
@@ -90,6 +91,19 @@ function CostRow({ item, counted, onToggle }: { item: CostItem; counted: boolean
         <input type="checkbox" checked={counted} onChange={onToggle} aria-label={t('budget.countItem', { name: title })} />
       </label>
     </div>
+  )
+}
+
+/** The records under a category or a day, each with its switch in or out of the totals. */
+function CostList({ label, list, excluded, withDate }: { label: string; list: CostItem[]; excluded: Costs['excluded']; withDate: boolean }) {
+  return (
+    <ul className={styles.items} aria-label={label}>
+      {list.map((item) => (
+        <li key={item.key}>
+          <CostRow item={item} counted={!excluded.excluded.has(item.key)} onToggle={() => excluded.toggle(item.key)} withDate={withDate} />
+        </li>
+      ))}
+    </ul>
   )
 }
 
@@ -112,7 +126,7 @@ function ByCategory({ items, included, excluded }: Costs) {
             <details className={styles.category}>
               <summary className={`${styles.row} ${styles.categorySummary}`}>
                 <span className={styles.line}>
-                  <span className={styles.categoryName}>{t(`budget.category.${category}`)}</span>
+                  <span className={styles.disclosure}>{t(`budget.category.${category}`)}</span>
                   <Price amount={amount} />
                 </span>
                 <span className={styles.share}>
@@ -120,13 +134,7 @@ function ByCategory({ items, included, excluded }: Costs) {
                   <span className={styles.percent}>{formatPercent(total > 0 ? amount / total : 0, lang)}</span>
                 </span>
               </summary>
-              <ul className={styles.items} aria-label={t(`budget.category.${category}`)}>
-                {list.map((item) => (
-                  <li key={item.key}>
-                    <CostRow item={item} counted={!excluded.excluded.has(item.key)} onToggle={() => excluded.toggle(item.key)} />
-                  </li>
-                ))}
-              </ul>
+              <CostList label={t(`budget.category.${category}`)} list={list} excluded={excluded} withDate />
             </details>
           </li>
         ))}
@@ -135,14 +143,16 @@ function ByCategory({ items, included, excluded }: Costs) {
   )
 }
 
-function ByDay({ included }: Costs) {
-  const { slug, trip } = useTrip()
+/** The cost of each day (stops, tasks, moves); tap one to see its records, in the order of the day. */
+function ByDay({ items, included, excluded }: Costs) {
+  const { trip } = useTrip()
   const { lang, t } = useI18n()
   const days = trip.days.map((day) => {
+    const list = items.filter((item) => !item.logistics && item.date === day.date)
     const of = (category: CostCategory) =>
       sumOf(included.filter((item) => !item.logistics && item.date === day.date && item.category === category))
     const cost = { stops: of('activities'), tasks: of('tasks'), travel: of('travel') }
-    return { day, cost: { ...cost, total: cost.stops + cost.tasks + cost.travel } }
+    return { day, list, cost: { ...cost, total: cost.stops + cost.tasks + cost.travel } }
   })
   const max = Math.max(...days.map(({ cost }) => cost.total))
   const money = (amount: number) => formatPrice(amount, trip.trip, lang).main
@@ -150,25 +160,40 @@ function ByDay({ included }: Costs) {
     <section>
       <h2 className={styles.heading}>{t('budget.byDay')}</h2>
       <ul className={styles.list}>
-        {days.map(({ day, cost }) => (
-          <li key={day.date}>
-            <Link className={`${styles.row} ${styles.dayLink}`} to={{ pathname: `/${slug}`, hash: `day-${day.date}` }}>
-              <div className={styles.line}>
-                <span className={styles.dayName}>
-                  <span className={styles.date}>{formatDate(day.date, lang, 'short')}</span>
-                  {day.title && ` ${day.title}`}
+        {days.map(({ day, list, cost }) => {
+          const date = formatDate(day.date, lang, 'short')
+          const summary = (
+            <>
+              <span className={styles.line}>
+                <span className={list.length > 0 ? styles.disclosure : styles.noDisclosure}>
+                  <span className={styles.dayName}>
+                    <span className={styles.date}>{date}</span>
+                    {day.title && ` ${day.title}`}
+                  </span>
                 </span>
                 <Price amount={cost.total} />
-              </div>
-              <Bar ratio={max > 0 ? cost.total / max : 0} />
-              <div className={styles.detail}>
-                {t('budget.dayStops', { amount: money(cost.stops) })}
-                {cost.tasks > 0 && ` · ${t('budget.dayTasks', { amount: money(cost.tasks) })}`}
-                {' · '}{t('budget.dayTravel', { amount: money(cost.travel) })}
-              </div>
-            </Link>
-          </li>
-        ))}
+              </span>
+              <span className={styles.dayBar}>
+                <Bar ratio={max > 0 ? cost.total / max : 0} />
+                <span className={styles.detail}>
+                  {t('budget.dayStops', { amount: money(cost.stops) })}
+                  {cost.tasks > 0 && ` · ${t('budget.dayTasks', { amount: money(cost.tasks) })}`}
+                  {' · '}{t('budget.dayTravel', { amount: money(cost.travel) })}
+                </span>
+              </span>
+            </>
+          )
+          return (
+            <li key={day.date}>
+              {list.length > 0 ? (
+                <details className={styles.category}>
+                  <summary className={`${styles.row} ${styles.categorySummary}`}>{summary}</summary>
+                  <CostList label={date} list={list} excluded={excluded} withDate={false} />
+                </details>
+              ) : <div className={styles.row}>{summary}</div>}
+            </li>
+          )
+        })}
       </ul>
     </section>
   )

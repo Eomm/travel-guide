@@ -103,14 +103,21 @@
   background: var(--color-sunken);
 }
 
-.categoryName {
+.disclosure,
+.noDisclosure {
   display: inline-flex;
   align-items: center;
+  min-width: 0;
   font-weight: 600;
 }
 
+/* without records to open: the room of the chevron, so the names line up */
+.noDisclosure {
+  padding-left: calc(0.45em + var(--space-3) + 0.15em);
+}
+
 /* the chevron of the disclosure, as in the missing prices */
-.categoryName::before {
+.disclosure::before {
   flex-shrink: 0;
   width: 0.45em;
   height: 0.45em;
@@ -122,7 +129,7 @@
   content: '';
 }
 
-.category[open] .categoryName::before {
+.category[open] .disclosure::before {
   transform: rotate(45deg);
 }
 
@@ -229,18 +236,16 @@
   color: var(--color-muted);
 }
 
-.dayLink {
-  min-height: var(--tap-size);
-  color: inherit;
-  text-decoration: none;
-}
-
-.dayLink:active {
-  background: var(--color-sunken);
+/* the bar and the split of a day, under its name */
+.dayBar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
 }
 
 .dayName {
   min-width: 0;
+  font-weight: 400;
 }
 
 .date {
