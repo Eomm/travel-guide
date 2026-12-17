@@ -11,7 +11,7 @@ export default function Price({ amount }: { amount: number }) {
   const price = formatPrice(amount, trip.trip, lang)
   return (
     <span className={styles.price}>
-      {price.main}
+      <span className={styles.amount}>{price.main}</span>
       {price.converted && <span className={styles.converted}> {price.converted}</span>}
     </span>
   )

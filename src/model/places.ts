@@ -40,6 +40,13 @@ export const categoryLabel = (category: string, t: I18n['t']) =>
     ? t(`category.${category}` as MessageKey)
     : category.charAt(0).toUpperCase() + category.slice(1)
 
+/** OKLCH hues of the known categories, apart from the accent blue and the marigold of today. */
+const categoryHues: Record<string, number> = { see: 300, food: 30, shop: 165, fun: 350, hotel: 230, info: 255 }
+
+/** The hue that colors a category badge: a fixed one for the known categories, one derived from the name otherwise. */
+export const categoryHue = (category: string) =>
+  categoryHues[category] ?? [...category].reduce((hash, char) => (hash * 31 + char.charCodeAt(0)) % 360, 7)
+
 /** Distinct categories of the catalog, sorted. */
 export const placeCategories = (places: Place[]) =>
   [...new Set(places.flatMap((place) => (place.category ? [place.category] : [])))].sort()

@@ -1,0 +1,12 @@
+/* `--hue` comes from the category (src/model/places.ts) */
+.badge {
+  display: inline-block;
+  padding: 1px var(--space-2);
+  border-radius: var(--radius-pill);
+  background: light-dark(oklch(0.92 0.07 var(--hue)), oklch(0.34 0.08 var(--hue)));
+  color: light-dark(oklch(0.42 0.14 var(--hue)), oklch(0.88 0.09 var(--hue)));
+  font-size: var(--font-size-xs);
+  font-weight: 700;
+  line-height: 1.6;
+  white-space: nowrap;
+}

@@ -149,12 +149,6 @@
 
 .category {
   margin-right: var(--space-2);
-  padding: 1px var(--space-2);
-  border-radius: var(--radius-pill);
-  background: var(--color-accent-soft);
-  color: var(--color-accent);
-  font-size: var(--font-size-xs);
-  font-weight: 700;
 }
 
 .meta {

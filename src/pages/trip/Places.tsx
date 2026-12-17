@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { type CSSProperties, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { FilterIcon, PlacesIcon, SearchIcon } from '../../components/icons.tsx'
 import PlaceBadges from '../../components/PlaceBadges.tsx'
@@ -6,7 +6,8 @@ import Stars from '../../components/Stars.tsx'
 import { useTrip } from '../../data/trip-context.ts'
 import { resolveResource } from '../../data/trips.ts'
 import { useI18n } from '../../i18n/i18n.ts'
-import { categoryLabel, comparePlaces, normalizeText, onlyVia, placeCategories, placeUses, type PlaceUse } from '../../model/places.ts'
+import CategoryBadge from '../../components/CategoryBadge.tsx'
+import { categoryHue, categoryLabel, comparePlaces, normalizeText, onlyVia, placeCategories, placeUses, type PlaceUse } from '../../model/places.ts'
 import type { Place } from '../../model/trip.gen.ts'
 import styles from './Places.module.css'
 import PlacesMap from './places/PlacesMap.tsx'
@@ -50,7 +51,7 @@ function PlaceCard({ place, uses }: { place: Place; uses: PlaceUse[] }) {
       <span className={styles.body}>
         <span className={styles.name}>{place.name}</span>
         <span className={styles.meta}>
-          {place.category && <span>{categoryLabel(place.category, t)}</span>}
+          {place.category && <CategoryBadge category={place.category} />}
           {place.stars !== undefined && <Stars count={place.stars} />}
           <PlaceBadges place={place} />
         </span>
@@ -126,7 +127,8 @@ export default function Places() {
                   <button
                     key={category}
                     type="button"
-                    className={styles.chip}
+                    className={`${styles.chip} ${styles.categoryChip}`}
+                    style={{ '--hue': categoryHue(category) } as CSSProperties}
                     aria-pressed={filters.categories.includes(category)}
                     onClick={() => toggleCategory(category)}
                   >

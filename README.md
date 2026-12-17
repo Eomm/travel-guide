@@ -89,7 +89,9 @@ the result is the same file.
   icon. The right side is one column down the day: every duration (the stay at a stop, a move), and under it
   the Google Maps icon (directions for a move, the pin for a stop, the start and the end). On the current day a "Now" marker sits on the line before the
   first stop still to come (the only animation, off with reduced motion). The day tabs scroll with the mouse
-  wheel too. No all-caps labels, no glyphs as icons.
+  wheel too. Prices in the trip currency are marked with a yellow highlighter (`--color-money`). Each place
+  category has its own hue (`categoryHue` in `src/model/places.ts`: fixed for the known ones, derived from the
+  name for the others) on its badges and its filter chip. No all-caps labels, no glyphs as icons.
 - **Theme**: the app follows the OS theme (light/dark) until the user picks one with the button in the header;
   the choice is saved in `localStorage` (`travel-guide.theme`) and applied before the first paint (`index.html`).
   The state lives in `src/theme/` (`useTheme()`); `:root[data-theme='dark']` in `src/styles.css` switches

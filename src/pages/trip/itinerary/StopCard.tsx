@@ -10,7 +10,7 @@ import { stopPriced } from '../../../model/budget.ts'
 import { formatDuration } from '../../../model/format.ts'
 import { type HoursProblem, hoursProblem } from '../../../model/hours.ts'
 import { placeUrl } from '../../../model/maps.ts'
-import { categoryLabel } from '../../../model/places.ts'
+import CategoryBadge from '../../../components/CategoryBadge.tsx'
 import type { Point } from '../../../model/points.ts'
 import { placeResources } from '../../../model/resources.ts'
 import type { Stop } from '../../../model/trip.gen.ts'
@@ -90,7 +90,7 @@ export default function StopCard({ stop, point, date, id, highlighted, number, o
       </div>
       {(place?.category || place?.description) && (
         <p className={styles.description}>
-          {place.category && <span className={styles.category}>{categoryLabel(place.category, t)}</span>}
+          {place.category && <CategoryBadge className={styles.category} category={place.category} />}
           {place.description && <Markdown inline text={place.description} />}
         </p>
       )}

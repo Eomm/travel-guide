@@ -13,7 +13,8 @@ import { resolveResource } from '../../data/trips.ts'
 import { useI18n, type Lang } from '../../i18n/i18n.ts'
 import { formatClock, formatDate, locale } from '../../model/format.ts'
 import { placeUrl } from '../../model/maps.ts'
-import { categoryLabel, groupWeekly, placeUses, weekdays, type Weekday } from '../../model/places.ts'
+import CategoryBadge from '../../components/CategoryBadge.tsx'
+import { groupWeekly, placeUses, weekdays, type Weekday } from '../../model/places.ts'
 import { placeResources } from '../../model/resources.ts'
 import type { AudioTrack, OpeningHours, Place } from '../../model/trip.gen.ts'
 import styles from './PlaceDetail.module.css'
@@ -163,7 +164,7 @@ export default function PlaceDetail() {
       {place.image && <img className={styles.hero} src={resolveResource(slug, place.image)} alt="" />}
       <h1 className={styles.name}>{place.name}</h1>
       <div className={styles.meta}>
-        {place.category && <span>{categoryLabel(place.category, t)}</span>}
+        {place.category && <CategoryBadge category={place.category} />}
         {place.stars !== undefined && <Stars count={place.stars} />}
         <PlaceBadges place={place} />
       </div>
