@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Link, Navigate, useLocation, useParams } from 'react-router'
 import { BackIcon } from '../../components/icons.tsx'
+import { saveLastDay } from '../../data/last-day.ts'
 import { useTrip } from '../../data/trip-context.ts'
 import { useI18n } from '../../i18n/i18n.ts'
 import { formatDate } from '../../model/format.ts'
@@ -42,7 +43,7 @@ function DayNav({ previous, next }: { previous?: Day; next?: Day }) {
 
 /** `/:slug` redirects to a day; `/:slug/day/:date` shows only that day. */
 export default function Itinerary() {
-  const { trip } = useTrip()
+  const { slug, trip } = useTrip()
   const { t } = useI18n()
   const { date } = useParams()
   const { hash } = useLocation()
@@ -52,6 +53,12 @@ export default function Itinerary() {
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [date])
+
+  // the itinerary tab comes back to this day (TabBar)
+  const found = index !== -1
+  useEffect(() => {
+    if (date !== undefined && found) saveLastDay(slug, date)
+  }, [slug, date, found])
 
   if (trip.days.length === 0) {
     return (

@@ -74,6 +74,9 @@ the result is the same file.
 - **Routes**: `/` lists the trips; `/:slug` is `src/pages/TripLayout.tsx`, which loads the trip once (header,
   bottom tab bar, loading/error states) and renders the pages in `src/pages/trip/` (itinerary, places, logistics,
   budget, resources). Inside them, `useTrip()` (`src/data/trip-context.ts`) returns `{ slug, trip }`.
+  `/:slug` opens the itinerary on today (when the trip includes it) or on the first day, `/:slug/day/:date` on one
+  day. The itinerary tab returns to the day last shown in the browser tab (`src/data/last-day.ts`, sessionStorage),
+  so a visit to the budget or the resources does not lose it; opening the trip from the list starts again from today.
 - **Styles**: design tokens (colors, spacing, radius, fonts and font sizes, shadow, easing, layout sizes) are CSS
   custom properties in `src/styles.css`, together with the reset and base element styles. Everything else goes in
   a CSS module next to its component (`Foo.tsx` + `Foo.module.css`) and uses the tokens. Mobile-first; tap

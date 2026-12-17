@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react'
-import { NavLink, useMatch } from 'react-router'
+import { NavLink, useMatch, useParams } from 'react-router'
+import { lastDay } from '../data/last-day.ts'
 import { useI18n, type MessageKey } from '../i18n/i18n.ts'
 import { BudgetIcon, ItineraryIcon, LogisticsIcon, PlacesIcon, ResourcesIcon } from './icons.tsx'
 import styles from './TabBar.module.css'
@@ -11,6 +12,8 @@ export interface Tab {
   Icon: ComponentType
   /** Active only on that exact path, not on the paths below it. */
   end?: boolean
+  /** Active whatever the path (the itinerary tab on any day). */
+  active?: boolean
 }
 
 // Paths relative to the trip route (`/:slug`); see the child routes in App.tsx.
@@ -26,15 +29,19 @@ const tripTabs: Tab[] = [
 /** Fixed bottom navigation between the sections of a page: the trip ones by default. */
 export default function TabBar({ tabs, label = 'nav.tabs' }: { tabs?: Tab[]; label?: MessageKey }) {
   const { t } = useI18n()
-  // the itinerary tab (`.`) also covers the day pages: there it matches as a prefix
-  const onDay = useMatch('/:slug/day/*') !== null
-  const shown = tabs ?? tripTabs.map((tab) => ({ ...tab, end: tab.to === '.' && !onDay }))
+  // the itinerary tab (`.`) also covers the day pages
+  const dayMatch = useMatch('/:slug/day/:date')
+  // back to the day shown, or last shown, not to today's: read on every render, i.e. on every navigation
+  const { slug } = useParams()
+  const day = dayMatch?.params.date ?? (slug === undefined ? undefined : lastDay(slug))
+  const shown: Tab[] = tabs ?? tripTabs.map((tab) =>
+    tab.to === '.' ? { ...tab, to: day ? `day/${day}` : '.', end: true, active: dayMatch !== null } : tab)
   return (
     <nav className={styles.tabBar} aria-label={t(label)}>
       <ul className={styles.tabs}>
-        {shown.map(({ to, label, Icon, end }) => (
-          <li key={to}>
-            <NavLink to={to} end={end} className={({ isActive }) => (isActive ? `${styles.tab} ${styles.active}` : styles.tab)}>
+        {shown.map(({ to, label, Icon, end, active }) => (
+          <li key={label}>
+            <NavLink to={to} end={end} className={({ isActive }) => (isActive || active ? `${styles.tab} ${styles.active}` : styles.tab)}>
               <Icon />
               <span>{t(label)}</span>
             </NavLink>
