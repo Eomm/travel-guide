@@ -1,5 +1,6 @@
 import { APILoadingStatus, APIProvider, ColorScheme, Map, useApiLoadingStatus, useMap } from '@vis.gl/react-google-maps'
 import { type ReactNode, useEffect, useRef } from 'react'
+import { MapIcon, MapOffIcon } from '../icons.tsx'
 import { useTheme } from '../../theme/theme.ts'
 import styles from './MapCard.module.css'
 import { type LatLng, mapId, mapsKey, useHiddenMap, useOnline } from './map.ts'
@@ -44,6 +45,7 @@ export function MapCard({ id, titleId, title, showLabel, hideLabel, unavailable,
         <h2 id={titleId} className={actions ? styles.visuallyHidden : styles.title}>{title}</h2>
         {actions}
         <button type="button" className={styles.toggle} aria-expanded={!hidden} onClick={toggle}>
+          {hidden ? <MapIcon /> : <MapOffIcon />}
           {hidden ? showLabel : hideLabel}
         </button>
       </div>

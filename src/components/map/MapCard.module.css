@@ -32,8 +32,11 @@
 }
 
 .toggle {
-  margin-left: auto;
+  display: inline-flex;
   flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
   min-height: var(--tap-size);
   padding: 0 var(--space-4);
   border: 0;
@@ -43,6 +46,11 @@
   font-size: var(--font-size-sm);
   font-weight: 600;
   cursor: pointer;
+}
+
+.toggle svg {
+  width: 18px;
+  height: 18px;
 }
 
 .map {

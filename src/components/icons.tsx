@@ -265,3 +265,19 @@ export const MoonIcon = () => (
     <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
   </Icon>
 )
+
+/** A folded paper map: show a map. */
+export const MapIcon = () => (
+  <Icon>
+    <path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z" />
+    <path d="M9 4v13.5M15 6.5V20" />
+  </Icon>
+)
+
+/** The folded map struck through: hide a map. */
+export const MapOffIcon = () => (
+  <Icon>
+    <path d="M3 6.5v13.5l6-2.5 6 2.5 2-.8M21 16.5V4l-6 2.5L9 4 6.5 5" />
+    <path d="M9 9.5v8M15 6.5v4M15 15v5M3 3l18 18" />
+  </Icon>
+)
