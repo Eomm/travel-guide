@@ -48,8 +48,8 @@ function StartRow({ start, estimate, notes }: { start: DayStartPoint; estimate?:
       </div>
       {maps && (
         <a className={styles.link} href={maps} target="_blank" rel="noreferrer"
-          aria-label={t('itinerary.mapsOf', { name: point.name })}>
-          {t('itinerary.maps')}
+          aria-label={t('itinerary.mapsOf', { name: point.name })} title={t('itinerary.maps')}>
+          <PlacesIcon />
         </a>
       )}
     </div>
@@ -73,8 +73,8 @@ function ViaRow({ point, stop }: { point: Point; stop: Stop }) {
       </div>
       {maps && (
         <a className={styles.link} href={maps} target="_blank" rel="noreferrer"
-          aria-label={t('itinerary.mapsOf', { name: point.name })}>
-          {t('itinerary.maps')}
+          aria-label={t('itinerary.mapsOf', { name: point.name })} title={t('itinerary.maps')}>
+          <PlacesIcon />
         </a>
       )}
     </div>
@@ -103,8 +103,8 @@ function EndRow({ end, notes }: { end: DayEndPoint; notes?: string }) {
       </div>
       {maps && (
         <a className={styles.link} href={maps} target="_blank" rel="noreferrer"
-          aria-label={t('itinerary.mapsOf', { name: point.name })}>
-          {t('itinerary.maps')}
+          aria-label={t('itinerary.mapsOf', { name: point.name })} title={t('itinerary.maps')}>
+          <PlacesIcon />
         </a>
       )}
     </div>

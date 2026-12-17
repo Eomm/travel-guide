@@ -160,15 +160,27 @@
   white-space: nowrap;
 }
 
+/* the point on Google Maps: an icon in the column of the durations, like the stops and the travels */
 .link {
+  position: relative;
   display: flex;
   flex-shrink: 0;
   align-items: center;
-  min-height: var(--tap-size);
-  padding: 0 var(--space-1);
-  font-size: var(--font-size-sm);
-  font-weight: 700;
-  text-decoration: none;
+}
+
+.link::after {
+  position: absolute;
+  inset: -11px;
+  content: '';
+}
+
+.link:active {
+  opacity: 0.6;
+}
+
+.link svg {
+  width: 22px;
+  height: 22px;
 }
 
 .recap {

@@ -74,8 +74,15 @@ export default function StopCard({ stop, point, date, id, highlighted, number, o
       ) : <span className={styles.number}>{number}</span>)}
       {/* time and name on one line, like a departure board; the stay on the right, in the column of the travel durations */}
       <div className={styles.head}>
-        {/* first: it floats right, and only the first line of a long name wraps beside it */}
+        {/* first: they float right, in the column of the travel durations and directions (TravelLeg), and only
+            the first lines of a long name wrap beside them */}
         {stop.durationMin !== undefined && <span className={styles.duration}>{formatDuration(stop.durationMin, lang)}</span>}
+        {maps && (
+          <a className={styles.mapLink} href={maps} target="_blank" rel="noreferrer"
+            aria-label={t('itinerary.mapsOf', { name: point.name })} title={t('itinerary.maps')}>
+            <PlacesIcon />
+          </a>
+        )}
         <h2 className={styles.name}>
           {stop.time && <span className={styles.time}>{stop.time}</span>}{' '}
           {place ? <Link to={`/${slug}/places/${encodeURIComponent(place.id)}`}>{point.name}</Link> : point.name}
@@ -132,13 +139,6 @@ export default function StopCard({ stop, point, date, id, highlighted, number, o
       {resources.map((resource) => (
         <ResourceLink key={resource.id} resource={resource} className={styles.maps} />
       ))}
-      {maps && (
-        <a className={styles.maps} href={maps} target="_blank" rel="noreferrer"
-          aria-label={t('itinerary.mapsOf', { name: point.name })}>
-          <PlacesIcon />
-          {t('itinerary.maps')}
-        </a>
-      )}
     </article>
   )
 }

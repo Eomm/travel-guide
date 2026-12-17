@@ -4,8 +4,10 @@
  */
 .card {
   --rail: 44px;
+  --line: calc(var(--font-size-lg) * 1.3); /* a line of the name */
 
   position: relative;
+  display: flow-root; /* holds the floats of the head */
   margin-left: var(--rail);
   padding: var(--space-3) var(--space-4) var(--space-1);
   border: 1px solid var(--color-border);
@@ -66,14 +68,9 @@
 }
 
 /* time and name, like a departure board, and the length of the stay on the right */
-.head {
-  --line: calc(var(--font-size-lg) * 1.3);
-
-  display: flow-root;
-}
-
 /* same look as the travel durations (TravelLeg.module.css): one column down the day */
 .duration {
+  clear: right;
   float: right;
   margin-left: var(--space-3);
   font-family: var(--font-display);
@@ -81,6 +78,34 @@
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   line-height: var(--line); /* the first line of the name: the baselines meet */
+}
+
+/* the place on Google Maps: an icon under the duration, like the directions of a travel */
+.mapLink {
+  position: relative;
+  display: flex;
+  clear: right;
+  float: right;
+  align-items: center;
+  height: var(--line);
+  margin-left: var(--space-3);
+  color: var(--color-accent);
+}
+
+/* a 44px tap target around the 22px icon */
+.mapLink::after {
+  position: absolute;
+  inset: -11px;
+  content: '';
+}
+
+.mapLink:active {
+  opacity: 0.6;
+}
+
+.mapLink svg {
+  width: 22px;
+  height: 22px;
 }
 
 .name {
