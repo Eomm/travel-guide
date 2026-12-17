@@ -72,23 +72,24 @@ export default function StopCard({ stop, point, date, id, highlighted, number, o
           {number}
         </button>
       ) : <span className={styles.number}>{number}</span>)}
-      {/* time and name on one line, like a departure board */}
-      <h2 className={styles.name}>
-        {stop.time && <span className={styles.time}>{stop.time}</span>}
-        <span className={styles.nameText}>
+      {/* time and name on one line, like a departure board; the stay on the right, in the column of the travel durations */}
+      <div className={styles.head}>
+        {/* first: it floats right, and only the first line of a long name wraps beside it */}
+        {stop.durationMin !== undefined && <span className={styles.duration}>{formatDuration(stop.durationMin, lang)}</span>}
+        <h2 className={styles.name}>
+          {stop.time && <span className={styles.time}>{stop.time}</span>}{' '}
           {place ? <Link to={`/${slug}/places/${encodeURIComponent(place.id)}`}>{point.name}</Link> : point.name}
-        </span>
-      </h2>
+        </h2>
+      </div>
       {(place?.category || place?.description) && (
         <p className={styles.description}>
           {place.category && <span className={styles.category}>{categoryLabel(place.category, t)}</span>}
           {place.description && <Markdown inline text={place.description} />}
         </p>
       )}
-      {(stop.durationMin !== undefined || priced?.price !== undefined) && (
+      {priced?.price !== undefined && (
         <p className={styles.meta}>
-          {stop.durationMin !== undefined && <span>{formatDuration(stop.durationMin, lang)}</span>}
-          {priced && <ItemPrice item={priced} />}
+          <ItemPrice item={priced} />
         </p>
       )}
       {hours && <HoursWarning problem={hours} />}

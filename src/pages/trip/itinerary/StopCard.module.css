@@ -65,27 +65,38 @@
   inset: -8px;
 }
 
-/* time and name on one line: the time a fixed column, the name wrapping beside it */
+/* time and name, like a departure board, and the length of the stay on the right */
+.head {
+  --line: calc(var(--font-size-lg) * 1.3);
+
+  display: flow-root;
+}
+
+/* same look as the travel durations (TravelLeg.module.css): one column down the day */
+.duration {
+  float: right;
+  margin-left: var(--space-3);
+  font-family: var(--font-display);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: var(--line); /* the first line of the name: the baselines meet */
+}
+
 .name {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-2);
   margin: 0;
   font-size: var(--font-size-lg);
-  line-height: 1.3;
+  line-height: var(--line);
+  text-wrap: pretty;
 }
 
 .time {
-  flex-shrink: 0;
+  margin-right: var(--space-1);
   color: var(--color-accent);
   font-variant-numeric: tabular-nums;
 }
 
-.nameText {
-  min-width: 0;
-}
-
-.nameText a {
+.name a {
   color: inherit;
   text-decoration-color: var(--color-border);
 }

@@ -85,8 +85,8 @@ the result is the same file.
   works offline): Bricolage Grotesque for headings, names and clock times, Public Sans for text, both with
   tabular figures. The itinerary of a day is drawn as a rail line: moves are solid (vehicles) or dotted (walk,
   bike) segments, stops hang from it with their number on the line and show time and name on one line, like a
-  departure board. A move shows the line (or the mode) with the duration on the right, then `from → to`,
-  distance and price; directions are an icon. On the current day a "Now" marker sits on the line before the
+  departure board. A move shows the line (or the mode), then `from → to`, distance, price and the directions
+  icon. Every duration (the stay at a stop, a move) is on the right, in one column down the day. On the current day a "Now" marker sits on the line before the
   first stop still to come (the only animation, off with reduced motion). The day tabs scroll with the mouse
   wheel too. No all-caps labels, no glyphs as icons.
 - **Theme**: the app follows the OS theme (light/dark) until the user picks one with the button in the header;
