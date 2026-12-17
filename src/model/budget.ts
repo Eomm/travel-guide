@@ -72,6 +72,72 @@ export function tripCost(trip: Trip): TripCost {
   return { ...cost, total: cost.days + cost.accommodations + cost.transports + cost.reservations }
 }
 
+export type CostCategory = 'activities' | 'tasks' | 'travel' | 'accommodations' | 'transports' | 'reservations'
+
+/** One record that adds up to a category of the budget, per person. */
+export interface CostItem {
+  category: CostCategory
+  amount: number
+  /** The stop, task, accommodation, transport or reservation; for a travel leg, where it goes. */
+  name: string
+  /** The day of the itinerary it belongs to; for the logistics, when it starts. */
+  date?: string
+  time?: string
+  /** A travel leg: how, and on which line. */
+  mode?: Travel['mode']
+  line?: string
+  /** A task: the stop it belongs to. */
+  stop?: string
+  /** An item of the logistics: its kind and id. */
+  logistics?: { kind: 'accommodation' | 'transport' | 'reservation'; id: string }
+}
+
+/**
+ * Every record with a cost, by the same rules as `dayCost` and `tripCost`: the items of a category add up to its
+ * total. Free ones (no price, or 0) are left out. In trip order: days first, then the logistics by date.
+ */
+export function costItems(trip: Trip): CostItem[] {
+  const items: CostItem[] = []
+  const logistics: CostItem[] = []
+  const add = (item: Omit<CostItem, 'amount'>, amount: number | undefined, to = items) => {
+    if (amount) to.push({ ...item, amount })
+  }
+  for (const day of trip.days) {
+    const { date } = day
+    for (const stop of day.stops) {
+      const name = stopPoint(stop, trip).name
+      const travel = stop.travel
+      if (travel) add({ category: 'travel', name, date, time: stop.time, mode: travel.mode, line: travel.line }, perPerson(travel, trip))
+      add({ category: 'activities', name, date, time: stop.time }, stopCost(stop, trip))
+      for (const task of stop.tasks ?? []) add({ category: 'tasks', name: task.title, date, time: stop.time, stop: name }, perPerson(task, trip))
+    }
+    const end = day.end?.travel
+    if (end) {
+      const name = dayEndPoint(day, trip)?.point.name ?? ''
+      add({ category: 'travel', name, date, time: day.end?.time, mode: end.mode, line: end.line }, perPerson(end, trip))
+    }
+  }
+  const { accommodations = [], transports = [], reservations = [] } = trip.logistics ?? {}
+  const booked = new Set(trip.days.flatMap((day) => day.stops.map((stop) => stop.bookedId)))
+  // a LocalDateTime is `YYYY-MM-DDTHH:MM`
+  const dateOf = (value?: string) => value?.slice(0, 10)
+  const timeOf = (value?: string) => value?.slice(11, 16) || undefined
+  for (const a of accommodations) {
+    add({ category: 'accommodations', name: a.name, date: dateOf(a.checkIn), logistics: { kind: 'accommodation', id: a.id } }, perPerson(a, trip), logistics)
+  }
+  for (const t of transports) {
+    add({
+      category: 'transports', name: t.title, date: dateOf(t.departure) ?? t.validFrom, time: timeOf(t.departure),
+      logistics: { kind: 'transport', id: t.id },
+    }, perPerson(t, trip), logistics)
+  }
+  for (const r of reservations.filter((r) => !booked.has(r.id))) {
+    add({ category: 'reservations', name: r.title, date: r.date, time: r.time, logistics: { kind: 'reservation', id: r.id } }, perPerson(r, trip), logistics)
+  }
+  logistics.sort((a, b) => (a.date ?? '\uffff').localeCompare(b.date ?? '\uffff') || (a.time ?? '').localeCompare(b.time ?? ''))
+  return [...items, ...logistics]
+}
+
 export interface MissingPrice {
   date: string
   time?: string

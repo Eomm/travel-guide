@@ -215,6 +215,7 @@ export const it = {
   'budget.category.accommodations': 'Alloggi',
   'budget.category.transports': 'Trasporti',
   'budget.category.reservations': 'Altre prenotazioni',
+  'budget.itemTo': 'verso {name}',
   'budget.byDay': 'Per giorno',
   'budget.dayStops': 'Attività {amount}',
   'budget.dayTravel': 'Spostamenti {amount}',

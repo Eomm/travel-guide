@@ -217,6 +217,7 @@ export const ja: Messages = {
   'budget.category.accommodations': '宿泊',
   'budget.category.transports': '交通',
   'budget.category.reservations': 'その他の予約',
+  'budget.itemTo': '{name}へ',
   'budget.byDay': '日別',
   'budget.dayStops': 'アクティビティ {amount}',
   'budget.dayTravel': '移動 {amount}',

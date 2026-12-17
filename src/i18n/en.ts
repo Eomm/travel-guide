@@ -216,6 +216,7 @@ export const en: Messages = {
   'budget.category.accommodations': 'Accommodation',
   'budget.category.transports': 'Transport',
   'budget.category.reservations': 'Other reservations',
+  'budget.itemTo': 'to {name}',
   'budget.byDay': 'By day',
   'budget.dayStops': 'Activities {amount}',
   'budget.dayTravel': 'Travel {amount}',

@@ -1,9 +1,10 @@
-import { Link } from 'react-router'
+import { Link, type To } from 'react-router'
 import Price from '../../components/Price.tsx'
 import { perPersonLabel } from '../../components/price-label.ts'
+import { transportElementId } from '../../components/travel-icons.ts'
 import { useTrip } from '../../data/trip-context.ts'
-import { useI18n, type Lang, type MessageKey } from '../../i18n/i18n.ts'
-import { dayCost, missingPrices, travelers, tripCost } from '../../model/budget.ts'
+import { useI18n, type Lang } from '../../i18n/i18n.ts'
+import { type CostCategory, type CostItem, costItems, dayCost, missingPrices, travelers, tripCost } from '../../model/budget.ts'
 import { countDays, formatDate, formatPrice, locale } from '../../model/format.ts'
 import type { Trip } from '../../model/trip.gen.ts'
 import Bar from './budget/Bar.tsx'
@@ -35,37 +36,75 @@ function Total() {
   )
 }
 
+const categories: CostCategory[] = ['activities', 'tasks', 'travel', 'accommodations', 'transports', 'reservations']
+
+/** Where an item is described: its day in the itinerary, or the logistics (a transport has its own anchor). */
+function itemLink(item: CostItem, slug: string): To {
+  if (!item.logistics) return `/${slug}/day/${item.date}`
+  const hash = item.logistics.kind === 'transport' ? transportElementId(item.logistics.id) : ''
+  return { pathname: `/${slug}/logistics`, hash }
+}
+
+/** One record of a category: when, what (and where it goes or belongs), how much. */
+function CostRow({ item }: { item: CostItem }) {
+  const { slug } = useTrip()
+  const { lang, t } = useI18n()
+  const title = item.category === 'travel' ? item.line ?? t(`budget.mode.${item.mode ?? 'other'}`) : item.name
+  const sub = item.category === 'travel' ? t('budget.itemTo', { name: item.name }) : item.stop
+  return (
+    <Link className={styles.item} to={itemLink(item, slug)}>
+      {item.date && (
+        <span className={styles.itemWhen}>
+          <span className={styles.date}>{formatDate(item.date, lang, 'short')}</span>
+          {item.time && ` ${item.time}`}
+        </span>
+      )}
+      <span className={styles.itemName}>{title}</span>
+      {sub && <span className={styles.itemSub}>{sub}</span>}
+      <span className={styles.itemPrice}><Price amount={item.amount} /></span>
+    </Link>
+  )
+}
+
+/** The total of each category; tap one to see the records that add up to it. */
 function ByCategory() {
   const { trip } = useTrip()
   const { lang, t } = useI18n()
-  const cost = tripCost(trip)
-  const days = trip.days.map((day) => dayCost(day, trip))
-  const rows: [MessageKey, number][] = [
-    ['budget.category.activities', days.reduce((sum, day) => sum + day.stops, 0)],
-    ['budget.category.tasks', days.reduce((sum, day) => sum + day.tasks, 0)],
-    ['budget.category.travel', days.reduce((sum, day) => sum + day.travel, 0)],
-    ['budget.category.accommodations', cost.accommodations],
-    ['budget.category.transports', cost.transports],
-    ['budget.category.reservations', cost.reservations],
-  ]
+  const { total } = tripCost(trip)
+  const items = costItems(trip)
+  const rows = categories
+    .map((category) => {
+      const list = items.filter((item) => item.category === category)
+      return { category, list, amount: list.reduce((sum, item) => sum + item.amount, 0) }
+    })
+    .filter(({ amount }) => amount > 0)
   return (
     <section>
       <h2 className={styles.heading}>{t('budget.byCategory')}</h2>
       <ul className={styles.list}>
-        {rows
-          .filter(([, amount]) => amount > 0)
-          .map(([label, amount]) => (
-            <li key={label} className={styles.row}>
-              <div className={styles.line}>
-                <span>{t(label)}</span>
-                <Price amount={amount} />
-              </div>
-              <div className={styles.share}>
-                <Bar ratio={amount / cost.total} />
-                <span className={styles.percent}>{formatPercent(amount / cost.total, lang)}</span>
-              </div>
-            </li>
-          ))}
+        {rows.map(({ category, list, amount }) => (
+          <li key={category}>
+            <details className={styles.category}>
+              <summary className={`${styles.row} ${styles.categorySummary}`}>
+                <span className={styles.line}>
+                  <span className={styles.categoryName}>{t(`budget.category.${category}`)}</span>
+                  <Price amount={amount} />
+                </span>
+                <span className={styles.share}>
+                  <Bar ratio={amount / total} />
+                  <span className={styles.percent}>{formatPercent(amount / total, lang)}</span>
+                </span>
+              </summary>
+              <ul className={styles.items} aria-label={t(`budget.category.${category}`)}>
+                {list.map((item, i) => (
+                  <li key={i}>
+                    <CostRow item={item} />
+                  </li>
+                ))}
+              </ul>
+            </details>
+          </li>
+        ))}
       </ul>
     </section>
   )

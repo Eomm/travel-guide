@@ -176,6 +176,9 @@ Every amount is per person: a price with `priceFor: 'group'` counts as `price / 
 The budget page shows the per-person total and, for more than one traveler, the group total (per person ×
 `travelers`); the day and logistics totals are per person too. A single group price is shown per person, followed
 by the group amount (`24.000 ¥ a persona (48.000 ¥ per 2)`).
+Each row of "By category" opens on the records that add up to it (`costItems` in `src/model/budget.ts`, by the
+same rules below): stops, tasks and legs with their day and time, the logistics by date; free ones are left out.
+A record links to its day, or to the logistics.
 
 Stop cost = price of the reservation in `bookedId` if it has one, else the stop `price`, else the place `price`,
 each with its own `priceFor`.
