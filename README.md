@@ -74,14 +74,21 @@ the result is the same file.
 - **Routes**: `/` lists the trips; `/:slug` is `src/pages/TripLayout.tsx`, which loads the trip once (header,
   bottom tab bar, loading/error states) and renders the pages in `src/pages/trip/` (itinerary, places, logistics,
   budget, resources). Inside them, `useTrip()` (`src/data/trip-context.ts`) returns `{ slug, trip }`.
-- **Styles**: design tokens (colors with a dark-mode block, spacing, radius, font sizes, shadow, layout sizes)
-  are CSS custom properties in `src/styles.css`, together with the reset and base element styles. Everything
-  else goes in a CSS module next to its component (`Foo.tsx` + `Foo.module.css`) and uses the tokens.
-  Mobile-first; tap targets at least `var(--tap-size)` (44px).
+- **Styles**: design tokens (colors, spacing, radius, fonts and font sizes, shadow, easing, layout sizes) are CSS
+  custom properties in `src/styles.css`, together with the reset and base element styles. Everything else goes in
+  a CSS module next to its component (`Foo.tsx` + `Foo.module.css`) and uses the tokens. Mobile-first; tap
+  targets at least `var(--tap-size)` (44px).
+- **Look**: wayfinding signage. Colors are OKLCH, neutrals tinted toward the ink-blue accent; the marigold
+  `--color-signal` marks only what is happening now (today). Elevation is declared once: surfaces have a
+  border, only floating elements (bars, player, map markers) a shadow (`--shadow-float`); bigger containers get
+  bigger corners, small controls are pills. Fonts are self-hosted (`@fontsource-variable`, so the Android app
+  works offline): Bricolage Grotesque for headings, names and clock times, Public Sans for text, both with
+  tabular figures. The itinerary of a day is drawn as a rail line: moves are solid (vehicles) or dotted (walk,
+  bike) segments, stops hang from it with their number on the line. No all-caps labels, no glyphs as icons.
 - **Theme**: the app follows the OS theme (light/dark) until the user picks one with the button in the header;
   the choice is saved in `localStorage` (`travel-guide.theme`) and applied before the first paint (`index.html`).
-  The state lives in `src/theme/` (`useTheme()`), the tokens in `src/styles.css` (`:root` and
-  `:root[data-theme='dark']`).
+  The state lives in `src/theme/` (`useTheme()`); `:root[data-theme='dark']` in `src/styles.css` switches
+  `color-scheme`, and every color token is a `light-dark()` pair.
 - **i18n**: every UI string goes through `t` from `useI18n()` (`src/i18n/i18n.ts`). To add a string, add the key
   to `src/i18n/it.ts` in its area (`<area>.<name>`) and the same key to `src/i18n/en.ts` (a missing key is a type
   error); `{name}` placeholders are filled by `t('key', { name })`. The language is the saved choice, else the

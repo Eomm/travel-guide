@@ -29,6 +29,16 @@ function subscribeSystemTheme(onChange: () => void) {
   return () => query.removeEventListener('change', onChange)
 }
 
+/** A CSS color as `rgb()`: the tokens are OKLCH, which older browsers ignore in `<meta name="theme-color">`. */
+function toRgb(color: string): string {
+  const context = document.createElement('canvas').getContext('2d')
+  if (!context) return color
+  context.fillStyle = color
+  context.fillRect(0, 0, 1, 1)
+  const [r, g, b] = context.getImageData(0, 0, 1, 1).data
+  return `rgb(${r} ${g} ${b})`
+}
+
 export default function ThemeProvider({ children }: { children: ReactNode }) {
   const [preference, setPreferenceState] = useState<ThemePreference>(initialPreference)
   const system = useSyncExternalStore(subscribeSystemTheme, systemTheme)
@@ -44,7 +54,7 @@ export default function ThemeProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const meta = document.querySelector('meta[name="theme-color"]')
     if (!meta) return
-    meta.setAttribute('content', getComputedStyle(document.body).backgroundColor)
+    meta.setAttribute('content', toRgb(getComputedStyle(document.body).backgroundColor))
   }, [theme])
 
   const value = useMemo<ThemeContextValue>(

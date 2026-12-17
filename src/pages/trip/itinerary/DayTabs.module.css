@@ -3,6 +3,7 @@
   position: relative; /* offsetParent of the chips, to center the active one */
   margin: 0 calc(-1 * var(--gutter));
   overflow-x: auto;
+  overscroll-behavior-x: contain;
   scrollbar-width: none;
 }
 
@@ -29,22 +30,23 @@
   text-align: center;
   text-decoration: none;
   white-space: nowrap;
+  transition: background-color 0.2s var(--ease-out), border-color 0.2s var(--ease-out);
 }
 
 .chip:active {
-  background: var(--color-accent-soft);
+  background: var(--color-sunken);
 }
 
 .active,
 .active:active {
-  border-color: var(--color-accent);
-  background: var(--color-accent);
-  color: var(--color-surface);
+  border-color: var(--color-text);
+  background: var(--color-text);
+  color: var(--color-bg);
 }
 
 .date {
   font-size: var(--font-size-sm);
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .date::first-letter {
@@ -53,13 +55,14 @@
 
 .number {
   font-size: var(--font-size-xs);
-  opacity: 0.8;
+  opacity: 0.75;
 }
 
-/* text badge (not color only); currentColor follows the active chip */
+/* text badge (not color only), in the signal color like the day heading */
 .today {
   padding: 0 var(--space-1);
-  border: 1px solid currentColor;
-  border-radius: var(--radius-sm);
-  font-weight: 600;
+  border-radius: var(--radius-pill);
+  background: var(--color-signal);
+  color: var(--color-on-signal);
+  font-weight: 700;
 }

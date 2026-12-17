@@ -1,10 +1,9 @@
 .card {
   margin-top: var(--space-3);
-  overflow: hidden;
+  overflow: clip;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
   background: var(--color-surface);
-  box-shadow: var(--shadow);
 }
 
 .header {
@@ -18,9 +17,8 @@
 .title {
   margin: 0;
   color: var(--color-muted);
-  font-size: var(--font-size-xs);
-  font-weight: 600;
-  text-transform: uppercase;
+  font-size: var(--font-size-sm);
+  font-weight: 700;
 }
 
 .toggle {

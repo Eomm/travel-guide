@@ -18,7 +18,8 @@ function TripCard({ trip }: { trip: TripSummary }) {
         <h2 className={styles.title}>{trip.title}</h2>
         {trip.subtitle && <p className={styles.subtitle}>{trip.subtitle}</p>}
         <p className={styles.meta}>
-          {formatDateRange(trip.startDate, trip.endDate, lang)} · {t(days === 1 ? 'home.days.one' : 'home.days.other', { count: days })}
+          <span>{formatDateRange(trip.startDate, trip.endDate, lang)}</span>
+          <span className={styles.days}>{t(days === 1 ? 'home.days.one' : 'home.days.other', { count: days })}</span>
         </p>
       </div>
     </Link>

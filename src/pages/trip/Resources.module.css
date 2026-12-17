@@ -22,9 +22,8 @@
 .card {
   padding: var(--space-2) var(--space-4) var(--space-3);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius);
+  border-radius: var(--radius-lg);
   background: var(--color-surface);
-  box-shadow: var(--shadow);
 }
 
 .link {
@@ -46,6 +45,7 @@
 }
 
 .description {
+  max-width: 65ch;
   margin: var(--space-1) 0 0;
   white-space: pre-line;
 }
@@ -57,6 +57,7 @@
 .placesLabel {
   color: var(--color-muted);
   font-size: var(--font-size-sm);
+  font-weight: 600;
 }
 
 .chips {
@@ -73,9 +74,9 @@
   align-items: center;
   min-height: var(--tap-size);
   padding: 0 var(--space-3);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-pill);
   background: var(--color-accent-soft);
   font-size: var(--font-size-sm);
-  font-weight: 500;
+  font-weight: 600;
   text-decoration: none;
 }

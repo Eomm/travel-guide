@@ -84,7 +84,7 @@ publish time. The deploy workflow's `audio` job does this on push to `main` and 
 
 - **i18n**: every UI string goes through `t` from `useI18n()`. Add keys to `src/i18n/it.ts` (the reference
   language; key form `<area>.<name>`) and the same key to `en.ts` and `ja.ts` (a missing key is a type error).
-- **Styles**: design tokens are CSS custom properties in `src/styles.css` (with a dark-theme block); everything
+- **Styles**: design tokens are CSS custom properties in `src/styles.css` (colors are OKLCH `light-dark()` pairs; see README "Look"); everything
   else is a CSS module beside its component (`Foo.tsx` + `Foo.module.css`) using those tokens. Mobile-first, tap
   targets ≥ `var(--tap-size)`.
 - **Dates/prices**: use `src/model/format.ts` (dates are plain `YYYY-MM-DD`, no timezone shifts; prices in the trip

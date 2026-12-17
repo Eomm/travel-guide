@@ -2,13 +2,13 @@
   display: block;
   height: 8px;
   overflow: hidden;
-  border-radius: var(--radius-sm);
-  background: var(--color-accent-soft);
+  border-radius: var(--radius-pill);
+  background: var(--color-sunken);
 }
 
 .fill {
   display: block;
   height: 100%;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-pill);
   background: var(--color-accent);
 }

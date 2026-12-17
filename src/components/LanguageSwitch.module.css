@@ -7,7 +7,7 @@
   min-width: var(--tap-size);
   height: var(--tap-size);
   padding: 0 var(--space-2);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-pill);
   color: var(--color-muted);
   font-size: var(--font-size-sm);
   font-weight: 600;
@@ -24,7 +24,7 @@
 }
 
 .switch:active {
-  background: var(--color-accent-soft);
+  background: var(--color-sunken);
 }
 
 .switch:has(select:focus-visible) {

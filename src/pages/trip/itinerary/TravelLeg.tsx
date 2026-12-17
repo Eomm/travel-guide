@@ -26,7 +26,8 @@ export default function TravelLeg({ leg }: { leg: Segment }) {
   if (!travel && !directions) return null
   const Icon = modeIcons[travel?.mode ?? 'other']
   return (
-    <div className={styles.leg}>
+    // the mode draws the segment of the day line: dotted on foot or by bike, solid on a vehicle
+    <div className={styles.leg} data-mode={travel?.mode ?? 'other'}>
       <span className={styles.icon}>
         <Icon />
       </span>

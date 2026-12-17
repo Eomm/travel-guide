@@ -10,7 +10,7 @@
   border: 2px solid var(--color-surface);
   border-radius: 50%;
   background: var(--color-accent);
-  color: var(--color-surface);
+  color: var(--color-on-accent);
 }
 
 .marker {

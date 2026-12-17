@@ -7,7 +7,7 @@
   height: var(--tap-size);
   padding: 0;
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-pill);
   background: none;
   color: var(--color-muted);
   font: inherit;
@@ -19,5 +19,5 @@
 }
 
 .toggle:active {
-  background: var(--color-accent-soft);
+  background: var(--color-sunken);
 }
