@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { FlagIcon, PlacesIcon, RouteIcon } from '../../../components/icons.tsx'
+import { FlagIcon, PlacesIcon } from '../../../components/icons.tsx'
 import Price from '../../../components/Price.tsx'
 import { perPersonLabel } from '../../../components/price-label.ts'
 import { useTrip } from '../../../data/trip-context.ts'
@@ -192,7 +192,7 @@ function NowRow({ time }: { time: string }) {
   )
 }
 
-/** One day: heading, route link, map, start point, stops with the travel legs between them, end point, recap. */
+/** One day: heading, notes, map (with the link to the day in Google Maps), start point, stops with the travel legs between them, end point, recap. */
 export default function DaySection({ day }: { day: Day }) {
   const { trip } = useTrip()
   const { lang, t } = useI18n()
@@ -232,14 +232,8 @@ export default function DaySection({ day }: { day: Day }) {
           {day.title && <span className={styles.title}>{day.title}</span>}
         </h1>
         {day.notes && <Markdown className={styles.notes} text={day.notes} />}
-        {route && (
-          <a className={styles.route} href={route} target="_blank" rel="noreferrer">
-            <RouteIcon />
-            {t('itinerary.openDayInMaps')}
-          </a>
-        )}
         <DayMap start={start?.point} legs={legs} numbers={numbers} endLeg={endLeg} onSelectStop={(i) => select(stopElementId(legs[i].stop, i))}
-          focus={dayFocus} />
+          focus={dayFocus} route={route} />
         <ol className={styles.timeline} aria-label={t('itinerary.stopsOf', { date })}>
           {start && (
             <li>

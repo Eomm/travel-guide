@@ -77,6 +77,7 @@ export const it = {
   'itinerary.dayNumber': 'Giorno {n}',
   'itinerary.dayNotFound': 'Il giorno {date} non è nel programma.',
   'itinerary.openDayInMaps': 'Apri il giorno in Google Maps',
+  'itinerary.googleMaps': 'Google Maps',
   'itinerary.dayNav': 'Giorno precedente e successivo',
   'itinerary.previousDay': 'Giorno prima',
   'itinerary.nextDay': 'Giorno dopo',

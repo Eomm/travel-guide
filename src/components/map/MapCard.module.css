@@ -15,13 +15,25 @@
 }
 
 .title {
+  flex: 1;
   margin: 0;
   color: var(--color-muted);
   font-size: var(--font-size-sm);
   font-weight: 700;
 }
 
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .toggle {
+  margin-left: auto;
+  flex: none;
   min-height: var(--tap-size);
   padding: 0 var(--space-4);
   border: 0;

@@ -79,6 +79,7 @@ export const ja: Messages = {
   'itinerary.dayNumber': '{n}日目',
   'itinerary.dayNotFound': '{date}は日程にありません。',
   'itinerary.openDayInMaps': 'この日をGoogleマップで開く',
+  'itinerary.googleMaps': 'Googleマップ',
   'itinerary.dayNav': '前日と翌日',
   'itinerary.previousDay': '前日',
   'itinerary.nextDay': '翌日',

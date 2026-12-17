@@ -16,6 +16,11 @@ interface CardProps {
   unavailable: string
   /** localStorage key of the "Hide map" choice. */
   storageKey: string
+  /**
+   * More controls in the header, before the show/hide button (e.g. a link to Google Maps). They take the place of
+   * the title, which stays for screen readers only: on a phone there is no room for all three.
+   */
+  actions?: ReactNode
   /** The map and what goes with it: rendered only when shown, online and loaded. */
   children: ReactNode
 }
@@ -29,14 +34,15 @@ function Loaded({ unavailable, children }: { unavailable: string; children: Reac
 }
 
 /** Collapsible card with an embedded map. Renders nothing without an API key. */
-export function MapCard({ id, titleId, title, showLabel, hideLabel, unavailable, storageKey, children }: CardProps) {
+export function MapCard({ id, titleId, title, showLabel, hideLabel, unavailable, storageKey, actions, children }: CardProps) {
   const online = useOnline()
   const [hidden, toggle] = useHiddenMap(storageKey)
   if (!mapsKey) return null
   return (
     <section id={id} className={styles.card} aria-labelledby={titleId}>
       <div className={styles.header}>
-        <h2 id={titleId} className={styles.title}>{title}</h2>
+        <h2 id={titleId} className={actions ? styles.visuallyHidden : styles.title}>{title}</h2>
+        {actions}
         <button type="button" className={styles.toggle} aria-expanded={!hidden} onClick={toggle}>
           {hidden ? showLabel : hideLabel}
         </button>

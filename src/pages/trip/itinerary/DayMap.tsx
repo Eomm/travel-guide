@@ -1,7 +1,7 @@
 import { AdvancedMarker, Polyline, useMap, useMapsLibrary } from '@vis.gl/react-google-maps'
 import { useEffect, useState } from 'react'
-import { FlagIcon, PlacesIcon } from '../../../components/icons.tsx'
-import { coords, type LatLng } from '../../../components/map/map.ts'
+import { FlagIcon, PlacesIcon, RouteIcon } from '../../../components/icons.tsx'
+import { coords, type LatLng, mapsKey } from '../../../components/map/map.ts'
 import { MapCard, MapView } from '../../../components/map/MapCard.tsx'
 import { useI18n } from '../../../i18n/i18n.ts'
 import type { EndLeg, Leg, Point, Segment } from '../../../model/points.ts'
@@ -20,6 +20,8 @@ interface Props {
   onSelectStop: (index: number) => void
   /** The stop to center the map on (its number was tapped): a new object for each tap. */
   focus?: StopFocus
+  /** The whole day in Google Maps (`dayRouteUrl`), if it can be built. */
+  route?: string
 }
 
 export interface StopFocus {
@@ -131,14 +133,33 @@ function MapContent({ start, legs, numbers, endLeg, onSelectStop, focus }: Props
 /** Element id of the day map card, scrolled to when a stop number is tapped. */
 export const mapElementId = 'day-map'
 
-/** Map of the day: start, numbered stops and end, legs as routes or dashed lines. Renders nothing without an API key. */
+/**
+ * Map of the day: start, numbered stops and end, legs as routes or dashed lines, with the link to open the day in
+ * Google Maps in its header. Without an API key or points to draw, only that link.
+ */
 export default function DayMap(props: Props) {
   const { t } = useI18n()
+  const { route } = props
   const hasPoints = [props.start, ...props.legs.map((leg) => leg.to), props.endLeg?.to].some((p) => coords(p))
-  if (!hasPoints) return null
+  if (!mapsKey || !hasPoints) {
+    return route ? (
+      <a className={styles.route} href={route} target="_blank" rel="noreferrer">
+        <RouteIcon />
+        {t('itinerary.openDayInMaps')}
+      </a>
+    ) : null
+  }
+  const routeLink = route && (
+    <a className={styles.headerRoute} href={route} target="_blank" rel="noreferrer"
+      aria-label={t('itinerary.openDayInMaps')} title={t('itinerary.openDayInMaps')}>
+      <RouteIcon />
+      {t('itinerary.googleMaps')}
+    </a>
+  )
   return (
     <MapCard id={mapElementId} titleId="day-map-title" title={t('itinerary.map')} showLabel={t('itinerary.showMap')}
-      hideLabel={t('itinerary.hideMap')} unavailable={t('itinerary.mapUnavailable')} storageKey="travel-guide.dayMap.hidden">
+      hideLabel={t('itinerary.hideMap')} unavailable={t('itinerary.mapUnavailable')} storageKey="travel-guide.dayMap.hidden"
+      actions={routeLink}>
       <MapContent {...props} />
     </MapCard>
   )
