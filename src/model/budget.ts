@@ -88,6 +88,8 @@ export interface CostItem {
   /** A travel leg: how, and on which line. */
   mode?: Travel['mode']
   line?: string
+  /** A stop with a reservation (`bookedId`): its title. */
+  booked?: string
   /** A task: the stop it belongs to. */
   stop?: string
   /** An item of the logistics: its kind and id. */
@@ -113,7 +115,8 @@ export function costItems(trip: Trip): CostItem[] {
       if (travel) {
         add({ key: `${key}/travel`, category: 'travel', name, date, time: stop.time, mode: travel.mode, line: travel.line }, perPerson(travel, trip))
       }
-      add({ key, category: 'activities', name, date, time: stop.time }, stopCost(stop, trip))
+      const booked = trip.logistics?.reservations?.find((r) => r.id === stop.bookedId)?.title
+      add({ key, category: 'activities', name, date, time: stop.time, booked }, stopCost(stop, trip))
       stop.tasks?.forEach((task, j) => {
         add({ key: `${key}/task-${j + 1}`, category: 'tasks', name: task.title, date, time: stop.time, stop: name }, perPerson(task, trip))
       })

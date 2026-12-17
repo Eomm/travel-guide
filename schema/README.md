@@ -178,6 +178,7 @@ The budget page shows the per-person total and, for more than one traveler, the 
 by the group amount (`24.000 ¥ a persona (48.000 ¥ per 2)`).
 Each row of "By category" and of "By day" opens on the records that add up to it (`costItems` in `src/model/budget.ts`, by the
 same rules below): stops, tasks and legs with their day and time, the logistics by date; free ones are left out.
+A stop with a `bookedId` shows "Booked" and the title of the reservation, where its price comes from.
 A record links to its day, or to the logistics. Its price is a checkbox: unchecked, the record is struck through and
 left out of every total of the budget page (a what-if remembered on the device, per trip, in `localStorage`; the trip
 file does not change, and the itinerary and logistics totals still count it). A record is the same under its category

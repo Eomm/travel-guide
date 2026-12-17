@@ -85,6 +85,12 @@ function CostRow({ item, counted, onToggle, withDate }: { item: CostItem; counte
         )}
         <span className={styles.itemName}>{title}</span>
         {sub && <span className={styles.itemSub}>{sub}</span>}
+        {item.booked !== undefined && (
+          <span className={styles.itemBooked}>
+            <span className={styles.bookedBadge}>{t('itinerary.booked')}</span>
+            {item.booked !== item.name && item.booked}
+          </span>
+        )}
       </Link>
       <label className={styles.itemToggle}>
         <Price amount={item.amount} />
