@@ -147,6 +147,40 @@ Without a key (e.g. a build from a fork) there is no map at all; offline, or whe
 fails (e.g. quota exceeded), the page shows a short note or falls back to straight lines, and the walking
 distances stay estimated (`≈`) unless set by hand in the trip.
 
+### Place IDs
+
+A place or accommodation with `googlePlaceId` (a `ChIJ…` id) opens its own card in Google Maps, and the
+directions links use it for the origin and destination (`src/model/maps.ts`); without it Google Maps only
+drops a pin on `lat`/`lng`. The site never looks the ids up: they are written in the trip, found in one of two ways.
+
+**From a Google Maps link.** A shared place link contains `!1s0x<A>:0x<B>` (the feature id). The place ID is
+the protobuf `0a 12 09 <A> 11 <B>` (`A` and `B` as little-endian 64-bit integers) in base64url without
+padding; the exact coordinates are in `!3d<lat>!4d<lng>`.
+
+**With the Places API (New).** A Text Search by name, biased towards the coordinates already in the trip:
+
+```sh
+curl -s -X POST https://places.googleapis.com/v1/places:searchText \
+  -H 'Content-Type: application/json' -H "X-Goog-Api-Key: $KEY" \
+  -H 'X-Goog-FieldMask: places.id,places.displayName,places.formattedAddress,places.location,places.primaryType' \
+  -d '{"textQuery": "Taiyuinbyo Nikko", "languageCode": "en", "maxResultCount": 3,
+       "locationBias": {"circle": {"center": {"latitude": 36.7588, "longitude": 139.5951}, "radius": 3000}}}'
+```
+
+- The key needs **Places API (New)** both enabled in the project and allowed in its API restrictions;
+  otherwise Google answers `403 PERMISSION_DENIED` (`ACCESS_DENIED`). The legacy Places API and the
+  Geocoding API are not needed. A separate key, used only from the command line and never put in `.env.local`,
+  keeps the site key limited to the maps.
+- Check every result before writing it: compare its distance from the trip coordinates, and pick by hand
+  when there are several candidates (a station of two companies, the area or its information centre, the
+  temple or one of its halls). A result far from the trip point means either a wrong match or wrong coordinates:
+  for a station or a pier, fix `lat`/`lng`; for an area (a park, a gorge, a street), keep the chosen point.
+- Local helper scripts (not in the repo, key read from `VITE_GMAPS_KEY` in `.env.local`) do this for every
+  place without an id: `TRIP=<slug> node $AGENT_TMP/travel-guide-place-ids/find.mjs [<place id>]` writes the
+  candidates with their distance to `results.json`, `q.mjs "<query>" <lat> <lng>` runs a single search, and
+  `TRIP=<slug> node apply.mjs` writes the first candidate of each place (or the one picked by hand in the
+  script) into the trip, before `lat`.
+
 ## Private trips and the Android app
 
 A trip in a folder named `trips/private-<name>/` is git-ignored: it is never committed, so it is never in the
