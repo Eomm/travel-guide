@@ -20,13 +20,14 @@ export type OutputFile = { source: string } | { file: string }
 /** The index entries of the valid trips, sorted by startDate. */
 export function tripIndex(trips: { slug: string; trip: Trip }[]): TripSummary[] {
   return trips
-    .map(({ slug, trip: { trip } }) => ({
+    .map(({ slug, trip: { trip, logistics } }) => ({
       slug,
       title: trip.title,
       subtitle: trip.subtitle,
       startDate: trip.startDate,
       endDate: trip.endDate,
       cover: trip.cover,
+      todos: logistics?.todos?.length ? logistics.todos.map(({ id, done }) => ({ id, done: done ?? false })) : undefined,
     }))
     .sort((a, b) => a.startDate.localeCompare(b.startDate))
 }

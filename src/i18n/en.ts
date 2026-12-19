@@ -36,6 +36,8 @@ export const en: Messages = {
   'home.empty': 'No trips yet.',
   'home.days.one': '{count} day',
   'home.days.other': '{count} days',
+  'home.todos': 'Before you go: {done} of {total}',
+  'home.todosDone': 'Ready to go: all done',
 
   // trip
   'trip.loadError': 'Cannot load the trip: {message}',
@@ -158,6 +160,12 @@ export const en: Messages = {
   // logistics
   'logistics.title': 'Logistics',
   'logistics.empty': 'No accommodations, transport or reservations for this trip.',
+  'logistics.todos': 'Before you go',
+  'logistics.todosCount': '{done} of {total} done',
+  'logistics.todoDue': 'By {date}',
+  'logistics.todoOverdue': 'Was due {date}',
+  'logistics.todoCalendar': 'Add to calendar',
+  'logistics.todosLocal': 'Ticks are saved on this device: the trip file does not change.',
   'logistics.summary': 'Summary',
   'logistics.filter': 'Show one section only',
   'logistics.subtotal': 'Logistics total',

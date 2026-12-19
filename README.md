@@ -77,6 +77,9 @@ the result is the same file.
   `/:slug` opens the itinerary on today (when the trip includes it) or on the first day, `/:slug/day/:date` on one
   day. The itinerary tab returns to the day last shown in the browser tab (`src/data/last-day.ts`, sessionStorage),
   so a visit to the budget or the resources does not lose it; opening the trip from the list starts again from today.
+- **Device state**: what the site remembers lives in `localStorage`, per device and never in the trip file: the
+  theme, the hidden maps, the budget records left out of the totals, and the things to do before the trip ticked
+  in the Logistics tab (`src/data/todos.ts`, see `schema/README.md`).
 - **Styles**: design tokens (colors, spacing, radius, fonts and font sizes, shadow, easing, layout sizes) are CSS
   custom properties in `src/styles.css`, together with the reset and base element styles. Everything else goes in
   a CSS module next to its component (`Foo.tsx` + `Foo.module.css`) and uses the tokens. Mobile-first; tap

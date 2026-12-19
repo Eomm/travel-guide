@@ -20,7 +20,7 @@ export function checkTrip(trip: Trip): CheckResult {
   const error = (path: Path, message: string) => errors.push({ path: formatPath(path), message })
   const warn = (path: Path, message: string) => warnings.push({ path: formatPath(path), message })
 
-  const { accommodations = [], transports = [], reservations = [] } = trip.logistics ?? {}
+  const { accommodations = [], transports = [], reservations = [], todos = [] } = trip.logistics ?? {}
   const stops = trip.days.flatMap((day, d) => day.stops.map((stop, s) => ({ day, stop, path: ['days', d, 'stops', s] })))
 
   // 1. Unique ids within places, within all stops, within each logistics list.
@@ -40,6 +40,7 @@ export function checkTrip(trip: Trip): CheckResult {
   checkUnique(listed(accommodations, 'logistics', 'accommodations'))
   checkUnique(listed(transports, 'logistics', 'transports'))
   checkUnique(listed(reservations, 'logistics', 'reservations'))
+  checkUnique(listed(todos, 'logistics', 'todos'))
   checkUnique(listed(trip.resources ?? [], 'resources'))
 
   // 2. References point to existing items.

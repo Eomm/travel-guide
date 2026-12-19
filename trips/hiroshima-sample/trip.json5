@@ -902,6 +902,14 @@
         notes: 'Settore esterno destro, quello dei tifosi dei Carp: portate qualcosa di rosso.',
       },
     ],
+    // things to do before leaving: the site can tick them on a device, `done` here is the shared state
+    todos: [
+      { id: 'passport', title: 'Controllare la scadenza del passaporto', done: true, outcome: 'Valido fino al 2031.' },
+      { id: 'visit-japan-web', title: 'Registrarsi su Visit Japan Web', due: '2027-04-01', outcome: 'Serve il QR code per immigrazione e dogana.' },
+      { id: 'carp-tickets', title: 'Comprare i biglietti per la partita dei Carp', done: true, outcome: 'Presi online, ritiro al konbini.' },
+      { id: 'esim', title: 'Attivare una eSIM dati', due: '2027-04-05' },
+      { id: 'insurance', title: 'Assicurazione di viaggio' },
+    ],
   },
 
   // Materiale utile durante il viaggio, nella scheda Risorse; placeIds lo mostra anche su quei luoghi e sulle loro tappe.

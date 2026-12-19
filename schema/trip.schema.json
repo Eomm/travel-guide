@@ -1036,7 +1036,48 @@
           "items": {
             "$ref": "#/$defs/reservation"
           }
+        },
+        "todos": {
+          "description": "Things to do before the trip, listed in the Logistics tab.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/todo"
+          }
         }
+      },
+      "additionalProperties": false
+    },
+    "todo": {
+      "title": "Todo",
+      "description": "Something to do before the trip (book, buy, apply for). The site can tick it on a device without changing this file.",
+      "type": "object",
+      "required": [
+        "id",
+        "title"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "done": {
+          "description": "Already done (default false).",
+          "type": "boolean"
+        },
+        "due": {
+          "description": "Date by which it should be done.",
+          "$ref": "#/$defs/date"
+        },
+        "outcome": {
+          "description": "How it went, or notes.",
+          "$ref": "#/$defs/text"
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
       },
       "additionalProperties": false
     },

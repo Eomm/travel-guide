@@ -372,6 +372,10 @@ export interface Logistics {
   accommodations?: Accommodation[]
   transports?: Transport[]
   reservations?: Reservation[]
+  /**
+   * Things to do before the trip, listed in the Logistics tab.
+   */
+  todos?: Todo[]
 }
 export interface Accommodation {
   id: Id
@@ -436,6 +440,29 @@ export interface Reservation {
   priceFor?: PriceFor
   url?: Url
   notes?: MarkdownText
+  /**
+   * Custom data: any key starting with `x-`.
+   */
+  [k: `x-${string}`]: unknown
+}
+/**
+ * Something to do before the trip (book, buy, apply for). The site can tick it on a device without changing this file.
+ */
+export interface Todo {
+  id: Id
+  title: string
+  /**
+   * Already done (default false).
+   */
+  done?: boolean
+  /**
+   * Date by which it should be done.
+   */
+  due?: LocalDate
+  /**
+   * How it went, or notes.
+   */
+  outcome?: MarkdownText
   /**
    * Custom data: any key starting with `x-`.
    */

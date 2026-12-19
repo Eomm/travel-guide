@@ -35,6 +35,8 @@ export const it = {
   'home.empty': 'Ancora nessun viaggio.',
   'home.days.one': '{count} giorno',
   'home.days.other': '{count} giorni',
+  'home.todos': 'Prima di partire: {done} su {total}',
+  'home.todosDone': 'Pronti a partire: tutto fatto',
 
   // trip
   'trip.loadError': 'Impossibile caricare il viaggio: {message}',
@@ -157,6 +159,12 @@ export const it = {
   // logistics
   'logistics.title': 'Logistica',
   'logistics.empty': 'Nessun alloggio, trasporto o prenotazione per questo viaggio.',
+  'logistics.todos': 'Prima di partire',
+  'logistics.todosCount': '{done} su {total} fatte',
+  'logistics.todoDue': 'Entro il {date}',
+  'logistics.todoOverdue': 'Scaduta il {date}',
+  'logistics.todoCalendar': 'Aggiungi al calendario',
+  'logistics.todosLocal': 'Spunte salvate su questo dispositivo: il file del viaggio non cambia.',
   'logistics.summary': 'Riepilogo',
   'logistics.filter': 'Mostra solo una sezione',
   'logistics.subtotal': 'Totale logistica',

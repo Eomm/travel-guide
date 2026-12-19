@@ -51,6 +51,13 @@ export const ResourcesIcon = () => (
   </Icon>
 )
 
+export const CalendarAddIcon = () => (
+  <Icon>
+    <path d="M21 12V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h7" />
+    <path d="M3 10h18M8 3v4M16 3v4M18 16v6M15 19h6" />
+  </Icon>
+)
+
 export const LinkIcon = () => (
   <Icon>
     <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" />

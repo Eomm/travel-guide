@@ -1,12 +1,28 @@
 import { Link } from 'react-router'
 import LanguageSwitch from '../components/LanguageSwitch.tsx'
 import ThemeToggle from '../components/ThemeToggle.tsx'
+import { countDone, loadTicks } from '../data/todos.ts'
 import { loadTripIndex, resolveResource } from '../data/trips.ts'
 import { useAsync } from '../data/useAsync.ts'
 import { useI18n } from '../i18n/i18n.ts'
 import { countDays, formatDateRange } from '../model/format.ts'
+import { todayIn } from '../model/today.ts'
 import type { TripSummary } from '../model/trip-index.ts'
 import styles from './Home.module.css'
+
+/** How many things to do before the trip are done on this device, until the trip starts. */
+function TodoProgress({ trip }: { trip: TripSummary }) {
+  const { t } = useI18n()
+  const today = todayIn(Intl.DateTimeFormat().resolvedOptions().timeZone)
+  if (!trip.todos || today >= trip.startDate) return null
+  const done = countDone(trip.todos, loadTicks(trip.slug))
+  const total = trip.todos.length
+  return (
+    <p className={done === total ? `${styles.todos} ${styles.todosDone}` : styles.todos}>
+      {done === total ? t('home.todosDone') : t('home.todos', { done, total })}
+    </p>
+  )
+}
 
 function TripCard({ trip }: { trip: TripSummary }) {
   const { lang, t } = useI18n()
@@ -21,6 +37,7 @@ function TripCard({ trip }: { trip: TripSummary }) {
           <span>{formatDateRange(trip.startDate, trip.endDate, lang)}</span>
           <span className={styles.days}>{t(days === 1 ? 'home.days.one' : 'home.days.other', { count: days })}</span>
         </p>
+        <TodoProgress trip={trip} />
       </div>
     </Link>
   )

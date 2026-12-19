@@ -37,6 +37,8 @@ export const ja: Messages = {
   'home.empty': 'まだ旅行がありません。',
   'home.days.one': '{count}日間',
   'home.days.other': '{count}日間',
+  'home.todos': '出発前: {total}件中{done}件',
+  'home.todosDone': '出発準備完了',
 
   // trip
   'trip.loadError': '旅行を読み込めませんでした: {message}',
@@ -159,6 +161,12 @@ export const ja: Messages = {
   // logistics
   'logistics.title': '手配',
   'logistics.empty': 'この旅行には宿泊・交通・予約がありません。',
+  'logistics.todos': '出発前にすること',
+  'logistics.todosCount': '{total}件中{done}件完了',
+  'logistics.todoDue': '{date}まで',
+  'logistics.todoOverdue': '{date}が期限でした',
+  'logistics.todoCalendar': 'カレンダーに追加',
+  'logistics.todosLocal': 'チェックはこの端末に保存されます。旅行ファイルは変わりません。',
   'logistics.summary': '概要',
   'logistics.filter': '1つのセクションだけを表示',
   'logistics.subtotal': '手配の合計',

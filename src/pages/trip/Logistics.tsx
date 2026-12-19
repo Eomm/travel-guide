@@ -8,6 +8,7 @@ import { tripCost } from '../../model/budget.ts'
 import AccommodationCard from './logistics/AccommodationCard.tsx'
 import { byTime } from './logistics/dates.ts'
 import ReservationCard from './logistics/ReservationCard.tsx'
+import TodoList from './logistics/TodoList.tsx'
 import TransportCard from './logistics/TransportCard.tsx'
 import styles from './Logistics.module.css'
 
@@ -38,12 +39,14 @@ export default function Logistics() {
   }
   const sections = (Object.keys(counts) as Section[]).filter((section) => counts[section] > 0)
   const shown = (section: Section) => counts[section] > 0 && (only === undefined || only === section)
+  const todos = logistics.todos ?? []
+  const todoList = todos.length > 0 && <TodoList todos={todos} headingClassName={styles.heading} />
 
   if (!sections.length) {
     return (
       <>
         <h1>{t('logistics.title')}</h1>
-        <p className={styles.empty}>{t('logistics.empty')}</p>
+        {todoList || <p className={styles.empty}>{t('logistics.empty')}</p>}
       </>
     )
   }
@@ -58,6 +61,7 @@ export default function Logistics() {
   return (
     <>
       <h1>{t('logistics.title')}</h1>
+      {todoList}
       <section className={styles.summary} aria-label={t('logistics.summary')}>
         <ul className={styles.counts} aria-label={t('logistics.filter')}>
           {sections.map((section) => (

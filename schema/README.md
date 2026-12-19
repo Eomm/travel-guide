@@ -12,7 +12,7 @@ See `trips/hiroshima-sample/trip.json5` for a complete example.
 | `trip` | Title, dates, `timezone` (IANA), `currency` (ISO 4217, used by every price), optional `convertCurrency`, `travelers` (how many people, default 1), content `language` |
 | `places[]` | Places catalog. Places not used by any stop form the wishlist |
 | `days[]` | `date`, optional `start` point, ordered `stops[]`, optional `end` point. A stop references a place (`placeId`) or is a free `title`; `travel` describes how to get there from the previous stop (or from `start`), and `travel.transportId` links it to a transport of the logistics (e.g. a pass); `bookedId` links it to a reservation; `tasks` lists things to do there (see below) |
-| `logistics` | `accommodations[]`, `transports[]` (flights, trains, passes), `reservations[]` |
+| `logistics` | `accommodations[]`, `transports[]` (flights, trains, passes), `reservations[]`, `todos[]` (things to do before the trip, see below) |
 | `resources[]` | Reference material (maps, documents), listed in the Resources tab. `type` says the kind of resource; `placeIds` links it to places (see below) |
 
 Resources:
@@ -47,6 +47,24 @@ Tasks of a stop:
     { title: 'Activate the data SIM', price: 3000, notes: 'An eSIM bought before leaving works on landing.' },
   ],
 },
+```
+
+Things to do before the trip:
+- `logistics.todos[]` is the checklist of what to sort out before leaving: book, buy, apply for. Each one has an
+  `id`, a `title` and optional `done` (default `false`), `due` (the date by which to do it) and `outcome` (how it
+  went, or notes; Markdown).
+- The Logistics tab lists them first, in the order of the file, with the done count; a `due` date already past on
+  an open one is marked overdue. An open one with a `due` date has an "Add to calendar" link: a Google Calendar
+  all-day event on that date, with the trip title and the `outcome` as its description. The trip list shows the count on the trip card until the trip starts.
+- A todo can be ticked or unticked on the site: the choice is saved on that device only (`localStorage`,
+  `travel-guide.todos.<slug>`), and the file does not change. Set `done` in the file to share it; once the file
+  agrees with the device, the saved tick is dropped. The `outcome` is written only in the file.
+
+```json5
+todos: [
+  { id: 'passport', title: 'Check the passport expiry', done: true, outcome: 'Valid until 2031.' },
+  { id: 'esim', title: 'Buy a data eSIM', due: '2027-04-05' },
+],
 ```
 
 Start and end of a day:
@@ -139,7 +157,7 @@ When `distanceKm` is missing, the build computes it from the route service, or f
 ## Checks done by the build (not expressible in JSON Schema)
 
 Errors:
-1. `id`s are unique within places, within all stops, within each logistics list, and within resources.
+1. `id`s are unique within places, within all stops, within each logistics list (todos included), and within resources.
 2. Every `placeId`, `accommodationId`, `bookedId`, `travel.transportId` and resource `placeIds` entry points to
    an existing item (`start` and `end` included).
 3. A reservation is referenced by at most one stop; the stop's day `date` equals the reservation `date`, and
