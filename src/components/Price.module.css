@@ -13,6 +13,13 @@
   box-decoration-break: clone;
 }
 
+/* shown for information, counted elsewhere: a faded highlighter, so it does not read as money spent that day */
+.reference .amount {
+  background: color-mix(in oklch, var(--color-money) 35%, transparent);
+  color: var(--color-muted);
+  font-weight: 500;
+}
+
 .converted {
   color: var(--color-muted);
   font-size: var(--font-size-sm);

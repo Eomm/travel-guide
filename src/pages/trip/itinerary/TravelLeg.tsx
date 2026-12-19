@@ -62,14 +62,14 @@ export default function TravelLeg({ leg }: { leg: Segment }) {
           </p>
         )}
         {transport && (
-          /* the price of the transport, for reference: it is counted once, in the logistics, not in the day */
+          /* the price of the transport, faded for reference: it is counted once, in the logistics, not in the day */
           <p className={styles.transportRow}>
             <Link className={styles.transport} to={`/${slug}/logistics#${transportElementId(transport.id)}`}
               aria-label={t('itinerary.transportOf', { name: transport.title })}>
               <TransportIcon />
               {transport.title}
             </Link>
-            <ItemPrice item={transport} />
+            <ItemPrice item={transport} reference />
           </p>
         )}
         {travel?.notes && <Markdown className={styles.notes} text={travel.notes} />}
