@@ -62,11 +62,15 @@ export default function TravelLeg({ leg }: { leg: Segment }) {
           </p>
         )}
         {transport && (
-          <Link className={styles.transport} to={`/${slug}/logistics#${transportElementId(transport.id)}`}
-            aria-label={t('itinerary.transportOf', { name: transport.title })}>
-            <TransportIcon />
-            {transport.title}
-          </Link>
+          /* the price of the transport, for reference: it is counted once, in the logistics, not in the day */
+          <p className={styles.transportRow}>
+            <Link className={styles.transport} to={`/${slug}/logistics#${transportElementId(transport.id)}`}
+              aria-label={t('itinerary.transportOf', { name: transport.title })}>
+              <TransportIcon />
+              {transport.title}
+            </Link>
+            <ItemPrice item={transport} />
+          </p>
         )}
         {travel?.notes && <Markdown className={styles.notes} text={travel.notes} />}
       </div>

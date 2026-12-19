@@ -78,7 +78,8 @@ Trips with changes (points of passage):
 
 Transports used by the itinerary:
 - `travel.transportId` (a stop's travel, or `end.travel`) points to `logistics.transports[].id`: the pass, train
-  or flight used for that move. The itinerary leg links to the transport, and the transport card in the
+  or flight used for that move. The itinerary leg links to the transport and shows its price for reference
+  (it is counted once, in the logistics, not in the day), and the transport card in the
   Logistics tab says in how many moves (and on which days) it is used.
 - The transport price stays in the logistics: the travel `price` is only what is paid on top (e.g. a tram not
   covered by the pass). A non-walk leg with a transport and no price is not listed among the missing prices.

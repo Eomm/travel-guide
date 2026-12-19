@@ -100,7 +100,15 @@
   white-space: nowrap;
 }
 
-/* the transport of the logistics used for this move (a pass, a booked train) */
+/* the transport of the logistics used for this move (a pass, a booked train), then its price */
+.transportRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-3);
+  font-variant-numeric: tabular-nums;
+}
+
 .transport {
   display: inline-flex;
   align-items: center;
