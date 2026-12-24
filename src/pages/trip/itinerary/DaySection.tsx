@@ -9,7 +9,7 @@ import { formatDate } from '../../../model/format.ts'
 import { walkingKm } from '../../../model/geo.ts'
 import { dayRouteUrl, placeUrl } from '../../../model/maps.ts'
 import {
-  dayEndLeg, type DayEndPoint, dayLegs, type Point, stopNumbers, dayStartPoint, type DayStartPoint, estimatedDeparture, type Segment,
+  dayEndLeg, type DayEndPoint, dayLegs, type Point, placeholderCount, stopNumbers, dayStartPoint, type DayStartPoint, estimatedDeparture, type Segment,
 } from '../../../model/points.ts'
 import { nowIndex, timeIn, todayIn } from '../../../model/today.ts'
 import type { Day, Stop } from '../../../model/trip.gen.ts'
@@ -18,6 +18,7 @@ import DayMap, { mapElementId, type StopFocus } from './DayMap.tsx'
 import styles from './DaySection.module.css'
 import { kmText } from './labels.ts'
 import { legDistance, RouteDistancesContext, useRouteDistances } from './route-distances.ts'
+import PlaceholderCard from './PlaceholderCard.tsx'
 import StopCard from './StopCard.tsx'
 import TravelLeg from './TravelLeg.tsx'
 import Markdown from '../../../components/Markdown.tsx'
@@ -117,14 +118,21 @@ function DayRecap({ day, legs }: { day: Day; legs: Segment[] }) {
   const { lang, t } = useI18n()
   const { km } = useRouteDistances()
   const walking = walkingKm(legs.map((leg) => ({ travel: leg.travel, distance: legDistance(leg, km) })))
+  const holes = placeholderCount(day)
   return (
     <div className={styles.recap}>
       <h2 className={styles.recapTitle}>{t('itinerary.recap')}</h2>
       <dl className={styles.stats}>
         <div>
           <dt>{t('itinerary.stopCount')}</dt>
-          <dd>{day.stops.filter((stop) => !stop.via).length}</dd>
+          <dd>{day.stops.filter((stop) => !stop.via && !stop.placeholder).length}</dd>
         </div>
+        {holes > 0 && (
+          <div className={styles.holes}>
+            <dt>{t('itinerary.placeholders')}</dt>
+            <dd>{holes}</dd>
+          </div>
+        )}
         <div>
           <dt>{perPersonLabel('itinerary.dayTotal', trip, t)}</dt>
           <dd>
@@ -217,9 +225,11 @@ export default function DaySection({ day }: { day: Day }) {
   }
   // the first point is the origin: the travel to reach it is not part of the route
   const segments: Segment[] = endLeg ? [...legs, endLeg] : legs
+  // a placeholder is nowhere yet: not a point of the route
+  const routeSegments: Segment[] = [...legs.filter((leg) => !leg.stop.placeholder), ...(endLeg ? [endLeg] : [])]
   const route = dayRouteUrl(
-    [...(start ? [start.point] : []), ...segments.map((leg) => leg.to)],
-    segments.filter((leg) => leg.from).map((leg) => leg.travel?.mode),
+    [...(start ? [start.point] : []), ...routeSegments.map((leg) => leg.to)],
+    routeSegments.filter((leg) => leg.from).map((leg) => leg.travel?.mode),
   )
   return (
     <RouteDistancesContext value={routeKm}>
@@ -243,13 +253,20 @@ export default function DaySection({ day }: { day: Day }) {
           {legs.map((leg, i) => [
             nowRow(i),
             <li key={leg.stop.id ?? i}>
-              <TravelLeg leg={leg} />
-              {leg.stop.via ? (
-                <ViaRow point={leg.to} stop={leg.stop} />
+              {/* a placeholder is nowhere yet: no travel to reach it */}
+              {leg.stop.placeholder ? (
+                <PlaceholderCard stop={leg.stop} id={stopElementId(leg.stop, i)} />
               ) : (
-                <StopCard stop={leg.stop} point={leg.to} date={day.date} id={stopElementId(leg.stop, i)}
-                  number={numbers[i]} highlighted={highlighted === stopElementId(leg.stop, i)}
-                  onShowOnMap={mapsKey && coords(leg.to) ? () => showOnMap(i) : undefined} />
+                <>
+                  <TravelLeg leg={leg} />
+                  {leg.stop.via ? (
+                    <ViaRow point={leg.to} stop={leg.stop} />
+                  ) : (
+                    <StopCard stop={leg.stop} point={leg.to} date={day.date} id={stopElementId(leg.stop, i)}
+                      number={numbers[i]} highlighted={highlighted === stopElementId(leg.stop, i)}
+                      onShowOnMap={mapsKey && coords(leg.to) ? () => showOnMap(i) : undefined} />
+                  )}
+                </>
               )}
             </li>,
           ])}

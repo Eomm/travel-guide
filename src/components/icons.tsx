@@ -213,6 +213,12 @@ export const CloseIcon = () => (
   </Icon>
 )
 
+export const PlusIcon = () => (
+  <Icon>
+    <path d="M12 5v14M5 12h14" />
+  </Icon>
+)
+
 export const WarningIcon = () => (
   <Icon>
     <path d="M12 3L2 20h20L12 3z" />

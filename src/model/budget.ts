@@ -18,8 +18,12 @@ export function perPerson(item: Priced | undefined, trip: Trip): number | undefi
   return item.priceFor === 'group' ? item.price / travelers(trip) : item.price
 }
 
-/** The priced item that sets the stop cost: the booked reservation, else the stop, else its place. */
+/**
+ * The priced item that sets the stop cost: the booked reservation, else the stop, else its place. None for a
+ * placeholder: its price is only a hint, never counted.
+ */
 export function stopPriced(stop: Stop, trip: Trip): Priced | undefined {
+  if (stop.placeholder) return undefined
   const reservation = trip.logistics?.reservations?.find((r) => r.id === stop.bookedId)
   if (reservation?.price !== undefined) return reservation
   if (stop.price !== undefined) return stop
@@ -172,8 +176,8 @@ export function missingPrices(trip: Trip): MissingPrice[] {
       const item = { date: day.date, time: stop.time, name: stopPoint(stop, trip).name }
       const found: MissingPrice[] = []
       if (unpricedLeg(stop.travel)) found.push({ ...item, leg: stop.travel?.mode })
-      // a point of passage (a station) costs nothing of its own
-      if (stopCost(stop, trip) === undefined && !stop.tasks?.length && !stop.via) found.push(item)
+      // a point of passage (a station) costs nothing of its own; a placeholder is listed by the checks instead
+      if (stopCost(stop, trip) === undefined && !stop.tasks?.length && !stop.via && !stop.placeholder) found.push(item)
       return found
     })
     if (unpricedLeg(day.end?.travel)) {

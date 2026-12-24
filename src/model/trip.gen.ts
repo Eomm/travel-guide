@@ -250,6 +250,10 @@ export interface DayStart {
 }
 export interface Stop {
   /**
+   * A hole still to fill in the plan: something goes here, but what is not decided yet. Optional `title` (a hint: 'Lunch around Shibuya'), `time`, `durationMin`, `price` (shown, never counted in the budget) and `notes`. It is not numbered, not on the map nor on the route, and the check lists it as a warning. When decided, drop the flag and set `placeId` or `title`.
+   */
+  placeholder?: true
+  /**
    * Optional but recommended: keeps the 'done' state stable when stops are reordered.
    */
   id?: Id

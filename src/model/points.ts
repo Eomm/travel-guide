@@ -73,14 +73,16 @@ export function dayStartPoint(day: Day, trip: Trip): DayStartPoint | undefined {
  * time, minus the travel durations up to it (through the points of passage). Undefined when one is missing.
  */
 export function estimatedDeparture(day: Day): string | undefined {
-  const index = day.stops.findIndex((stop) => stop.time !== undefined)
+  // a placeholder is not reached by a travel: it is left out of the way to the first stop
+  const stops = day.stops.filter((stop) => !stop.placeholder)
+  const index = stops.findIndex((stop) => stop.time !== undefined)
   if (index < 0) return undefined
   let minutes = 0
-  for (const stop of day.stops.slice(0, index + 1)) {
+  for (const stop of stops.slice(0, index + 1)) {
     if (stop.travel?.durationMin === undefined) return undefined
     minutes += stop.travel.durationMin
   }
-  const first = day.stops[index]
+  const first = stops[index]
   const [h, m] = first.time!.split(':').map(Number)
   const total = h * 60 + m - minutes
   if (total < 0) return undefined
@@ -102,13 +104,16 @@ export interface Leg extends Segment {
   from?: Point
 }
 
-/** Each stop with the point it is reached from. */
+/**
+ * Each stop with the point it is reached from. A placeholder (`stop.placeholder`) is nowhere yet: the stop after it
+ * is reached from the point before it.
+ */
 export function dayLegs(day: Day, trip: Trip): Leg[] {
   let from = dayStartPoint(day, trip)?.point
   return day.stops.map((stop) => {
     const to = stopPoint(stop, trip)
     const leg = { stop, travel: stop.travel, from, to, distance: legDistanceKm(from, to, stop.travel) }
-    from = to
+    if (!stop.placeholder) from = to
     return leg
   })
 }
@@ -153,15 +158,18 @@ export interface EndLeg extends Segment {
 export function dayEndLeg(day: Day, trip: Trip): EndLeg | undefined {
   const end = dayEndPoint(day, trip)
   if (!end) return undefined
-  const last = day.stops[day.stops.length - 1]
+  const last = day.stops.filter((stop) => !stop.placeholder).at(-1)
   const from = last ? stopPoint(last, trip) : dayStartPoint(day, trip)?.point
   if (from && samePoint(from, end.point)) return undefined
   const travel = day.end?.travel
   return { end, travel, from, to: end.point, distance: legDistanceKm(from, end.point, travel) }
 }
 
-/** The number of each stop of a day in the itinerary and on the map; undefined for the points of passage. */
+/** The number of each stop of a day in the itinerary and on the map; undefined for the points of passage and the placeholders. */
 export function stopNumbers(day: Day): (number | undefined)[] {
   let n = 0
-  return day.stops.map((stop) => (stop.via ? undefined : ++n))
+  return day.stops.map((stop) => (stop.via || stop.placeholder ? undefined : ++n))
 }
+
+/** The placeholders of a day: the holes of the plan still to fill. */
+export const placeholderCount = (day: Day): number => day.stops.filter((stop) => stop.placeholder).length

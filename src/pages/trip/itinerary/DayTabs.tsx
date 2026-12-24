@@ -3,6 +3,7 @@ import { NavLink } from 'react-router'
 import { useTrip } from '../../../data/trip-context.ts'
 import { useI18n } from '../../../i18n/i18n.ts'
 import { formatDate } from '../../../model/format.ts'
+import { placeholderCount } from '../../../model/points.ts'
 import { todayIn } from '../../../model/today.ts'
 import styles from './DayTabs.module.css'
 
@@ -42,18 +43,27 @@ export default function DayTabs({ active }: { active?: string }) {
   return (
     <nav ref={bar} className={styles.bar} aria-label={t('itinerary.days')}>
       <ul className={styles.chips}>
-        {trip.days.map((day, i) => (
-          <li key={day.date}>
-            <NavLink to={`/${slug}/day/${day.date}`}
-              className={({ isActive }) => (isActive ? `${styles.chip} ${styles.active}` : styles.chip)}>
-              <span className={styles.date}>{formatDate(day.date, lang, 'short')}</span>
-              <span className={styles.number}>
-                {t('itinerary.dayNumber', { n: i + 1 })}
-                {day.date === today && <>{' '}<span className={styles.today}>{t('itinerary.today')}</span></>}
-              </span>
-            </NavLink>
-          </li>
-        ))}
+        {trip.days.map((day, i) => {
+          const holes = placeholderCount(day)
+          return (
+            <li key={day.date}>
+              <NavLink to={`/${slug}/day/${day.date}`}
+                className={({ isActive }) => (isActive ? `${styles.chip} ${styles.active}` : styles.chip)}>
+                {/* the day still has holes to fill: a dashed mark on the corner, named for screen readers */}
+                {holes > 0 && (
+                  <span className={styles.holes} title={t('itinerary.placeholdersOf', { count: holes })}>
+                    <span className={styles.visuallyHidden}>{t('itinerary.placeholdersOf', { count: holes })}</span>
+                  </span>
+                )}
+                <span className={styles.date}>{formatDate(day.date, lang, 'short')}</span>
+                <span className={styles.number}>
+                  {t('itinerary.dayNumber', { n: i + 1 })}
+                  {day.date === today && <>{' '}<span className={styles.today}>{t('itinerary.today')}</span></>}
+                </span>
+              </NavLink>
+            </li>
+          )
+        })}
       </ul>
     </nav>
   )

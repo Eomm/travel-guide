@@ -3,7 +3,7 @@
 "use strict";
 export const validate = validate20;
 export default validate20;
-const schema31 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://travel-guide.local/schema/trip.schema.json","title":"Travel Guide trip","description":"One trip. Stored as trips/<slug>/trip.json or trip.json5; the folder name is the trip URL slug. All prices are in trip.currency. All local dates/times are in trip.timezone.","type":"object","required":["schemaVersion","trip","places","days"],"properties":{"$schema":{"type":"string"},"schemaVersion":{"const":1},"trip":{"$ref":"#/$defs/tripSettings"},"places":{"description":"Places catalog. Places not referenced by any stop are shown as the wishlist.","type":"array","items":{"$ref":"#/$defs/place"}},"days":{"type":"array","items":{"$ref":"#/$defs/day"}},"logistics":{"$ref":"#/$defs/logistics"},"resources":{"description":"Reference material for the trip (maps, documents, links), listed in the Resources tab and shown on the places they are linked to. The type says what kind of resource it is.","type":"array","items":{"$ref":"#/$defs/tripResource"}}},"patternProperties":{"^x-":{}},"additionalProperties":false,"$defs":{"id":{"title":"Id","description":"Identifier, unique within its collection (places, stops, each logistics list).","type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9_-]*$"},"date":{"title":"LocalDate","description":"Local date, YYYY-MM-DD.","type":"string","pattern":"^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$"},"time":{"title":"LocalTime","description":"Local time, HH:MM (24h).","type":"string","pattern":"^([01]\\d|2[0-3]):[0-5]\\d$"},"localDateTime":{"title":"LocalDateTime","description":"Local date-time without offset, YYYY-MM-DDTHH:MM. Interpreted in trip.timezone unless a timezone is given next to it.","type":"string","pattern":"^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d$"},"timezone":{"title":"Timezone","description":"IANA timezone name, e.g. Asia/Tokyo.","type":"string","pattern":"^[A-Za-z_]+(/[A-Za-z0-9_+-]+)*$"},"language":{"title":"Language","description":"BCP 47 language tag, e.g. it, en, ja, en-GB.","type":"string","pattern":"^[a-z]{2,3}(-[A-Z]{2})?$"},"currency":{"title":"Currency","description":"ISO 4217 code, e.g. JPY, EUR.","type":"string","pattern":"^[A-Z]{3}$"},"price":{"title":"Price","description":"Amount in trip.currency, per person unless the object sets priceFor: \"group\" (see trip.travelers).","type":"number","minimum":0},"priceFor":{"title":"PriceFor","description":"Who the price is for: one person (the default) or the whole group of trip.travelers, e.g. a hotel room or a taxi. The budget divides group prices by trip.travelers.","enum":["person","group"]},"durationMin":{"title":"DurationMin","description":"Duration in minutes.","type":"integer","minimum":0},"resource":{"title":"Resource","description":"Absolute http(s) URL or a path relative to the trip folder (e.g. audio/museum.mp3).","type":"string","minLength":1},"url":{"title":"Url","type":"string","pattern":"^https?://"},"text":{"title":"MarkdownText","description":"Free text with a little Markdown: **bold**, *italic*, `code`, [links](https://…), lists (lines starting with - or 1.), blank lines between paragraphs.","type":"string"},"geo":{"title":"Geo","type":"object","properties":{"lat":{"type":"number","minimum":-90,"maximum":90},"lng":{"type":"number","minimum":-180,"maximum":180}},"dependentRequired":{"lat":["lng"],"lng":["lat"]}},"tripSettings":{"title":"TripSettings","type":"object","required":["title","startDate","endDate","timezone","currency","language"],"properties":{"title":{"type":"string","minLength":1},"subtitle":{"type":"string"},"description":{"$ref":"#/$defs/text"},"startDate":{"$ref":"#/$defs/date"},"endDate":{"$ref":"#/$defs/date"},"timezone":{"$ref":"#/$defs/timezone"},"currency":{"description":"Currency of every price in this file.","$ref":"#/$defs/currency"},"convertCurrency":{"description":"Rough fixed conversion shown next to prices, e.g. 1700 ¥ (≈ 10 €). Not live exchange rates.","type":"object","required":["currency","oneEquals"],"properties":{"currency":{"$ref":"#/$defs/currency"},"oneEquals":{"description":"How many units of trip.currency make 1 unit of this currency. With trip.currency JPY and currency EUR: 170 means 1 € = 170 ¥.","type":"number","exclusiveMinimum":0}},"additionalProperties":false},"travelers":{"description":"How many people the trip is for. Prices are per person; prices with priceFor: \"group\" are split among them. Defaults to 1.","type":"integer","minimum":1},"language":{"description":"Language of the trip content. Also the default UI language when it is it or en.","$ref":"#/$defs/language"},"cover":{"$ref":"#/$defs/resource"}},"patternProperties":{"^x-":{}},"additionalProperties":false},"openingHours":{"title":"OpeningHours","type":"object","properties":{"text":{"description":"Human-readable hours, shown as is.","type":"string"},"weekly":{"description":"Machine-readable hours used for 'closed at that time' warnings. Missing day = closed. Ranges are HH:MM-HH:MM; an end past midnight may use 24:00-29:59.","type":"object","propertyNames":{"enum":["mon","tue","wed","thu","fri","sat","sun"]},"additionalProperties":{"type":"array","items":{"type":"string","pattern":"^([01]\\d|2[0-3]):[0-5]\\d-([01]\\d|2[0-9]):[0-5]\\d$"}}},"closures":{"description":"Human-readable closing days / holidays, e.g. 'Closed on Mondays, or Tuesday if Monday is a holiday'.","type":"string"},"closedDates":{"type":"array","items":{"$ref":"#/$defs/date"}}},"additionalProperties":false},"audioTrack":{"title":"AudioTrack","type":"object","required":["title"],"anyOf":[{"required":["src"]},{"required":["script"]}],"properties":{"id":{"$ref":"#/$defs/id"},"title":{"type":"string","minLength":1},"language":{"$ref":"#/$defs/language"},"src":{"description":"Audio file (mp3, m4a, ogg), usually relative to the trip folder.","$ref":"#/$defs/resource"},"durationSec":{"type":"integer","minimum":0},"transcript":{"$ref":"#/$defs/text"},"script":{"description":"Text to read with text-to-speech: `npm run audio` generates audio/tts/<hash>.mp3 and the build publishes it as src (and the script as transcript, when there is none). Ignored when src is set.","type":"string","minLength":1},"voice":{"description":"Text-to-speech voice for script. The language is the track language, else the trip language.","type":"string","enum":["female","male"],"default":"female"}},"additionalProperties":false},"place":{"title":"Place","type":"object","required":["id","name"],"allOf":[{"$ref":"#/$defs/geo"}],"properties":{"id":{"$ref":"#/$defs/id"},"name":{"type":"string","minLength":1},"status":{"description":"Defaults to open. Stops on a closed place raise a warning.","enum":["open","closedTemporarily","closedPermanently"]},"category":{"description":"Free category used for filters, e.g. see, food, shop, fun, hotel, info.","type":"string"},"icon":{"description":"Icon name, e.g. temple, ramen, onsen.","type":"string"},"stars":{"description":"Rating / importance.","type":"integer","minimum":0,"maximum":5},"tags":{"type":"array","items":{"type":"string"},"uniqueItems":true},"description":{"description":"Short description (one line). Inline Markdown is allowed: **bold**, *italic*, `code`, [links](https://…).","type":"string"},"info":{"description":"Long description.","$ref":"#/$defs/text"},"tip":{"description":"Practical advice, highlighted in the UI.","$ref":"#/$defs/text"},"visitDuration":{"description":"Suggested visit time as text, e.g. '2-3 hours; 4.5 if you join the workshops'.","type":"string"},"directions":{"description":"How to get there.","$ref":"#/$defs/text"},"url":{"$ref":"#/$defs/url"},"bookingUrl":{"description":"Where to book (hotels, restaurants, tickets).","$ref":"#/$defs/url"},"image":{"$ref":"#/$defs/resource"},"address":{"type":"string"},"phone":{"type":"string"},"googlePlaceId":{"type":"string"},"openingHours":{"$ref":"#/$defs/openingHours"},"price":{"description":"Typical cost (entrance ticket, average meal) as a number. Used when a stop has no price of its own.","$ref":"#/$defs/price"},"priceFor":{"$ref":"#/$defs/priceFor"},"priceInfo":{"description":"Price details as text, e.g. 'adults 630 yen, students 210 yen, children free'.","type":"string"},"audio":{"type":"array","items":{"$ref":"#/$defs/audioTrack"}},"notes":{"$ref":"#/$defs/text"}},"patternProperties":{"^x-":{}},"unevaluatedProperties":false},"travel":{"title":"Travel","description":"How to reach this stop from the previous one (or from day.start for the first stop). Drawn as a route on the day map using the matching Google Maps travel mode.","type":"object","required":["mode"],"properties":{"mode":{"description":"Google Maps mapping: walk -> walking; train, subway, bus, tram, ferry -> transit; taxi, car -> driving; bike -> bicycling; cablecar (ropeway, funicular), flight, other -> straight line, and no directions link.","enum":["walk","train","subway","bus","tram","ferry","cablecar","taxi","car","bike","flight","other"]},"durationMin":{"$ref":"#/$defs/durationMin"},"distanceKm":{"description":"Manual distance. When missing, the build computes it (route service, or straight line as a fallback). Walk legs add up to the day's walking km.","type":"number","minimum":0},"price":{"$ref":"#/$defs/price"},"priceFor":{"$ref":"#/$defs/priceFor"},"line":{"description":"Line / service name, e.g. JR Sanyo Line. The stations go in from and to.","type":"string"},"from":{"description":"Where you get on: station, stop, pier (e.g. Shinagawa). Shown as 'from → to' under the line.","type":"string"},"to":{"description":"Where you get off: station, stop, pier (e.g. Okachimachi).","type":"string"},"transportId":{"description":"Reference to logistics.transports[].id: the flight, train or pass used for this move (e.g. a rail pass). Its price stays in the logistics; the travel price is what is paid on top.","$ref":"#/$defs/id"},"notes":{"$ref":"#/$defs/text"}},"additionalProperties":false},"dayStart":{"title":"DayStart","description":"Where and when the day starts: a place, an accommodation, or a free point. Without any of them the place is the default (the accommodation of the previous night) and only the time and notes are set.","type":"object","anyOf":[{"required":["placeId"]},{"required":["accommodationId"]},{"required":["title","lat","lng"]},{"description":"No location: the default point, with only a time, notes (and travel).","not":{"anyOf":[{"required":["placeId"]},{"required":["accommodationId"]},{"required":["title"]},{"required":["address"]},{"required":["lat"]},{"required":["lng"]}]}}],"allOf":[{"$ref":"#/$defs/geo"}],"properties":{"time":{"description":"Planned departure time from the start point.","$ref":"#/$defs/time"},"placeId":{"description":"Reference to places[].id.","$ref":"#/$defs/id"},"accommodationId":{"description":"Reference to logistics.accommodations[].id.","$ref":"#/$defs/id"},"title":{"type":"string"},"address":{"type":"string"},"notes":{"$ref":"#/$defs/text"}},"unevaluatedProperties":false},"dayEnd":{"title":"DayEnd","description":"Where the day ends. Defaults to the accommodation of that night, else the start of the next day; the last day has no default. Without a place, accommodation or free point it only sets the time, notes and travel of the default end.","type":"object","anyOf":[{"required":["placeId"]},{"required":["accommodationId"]},{"required":["title","lat","lng"]},{"description":"No location: the default point, with only a time, notes (and travel).","not":{"anyOf":[{"required":["placeId"]},{"required":["accommodationId"]},{"required":["title"]},{"required":["address"]},{"required":["lat"]},{"required":["lng"]}]}}],"allOf":[{"$ref":"#/$defs/geo"}],"properties":{"time":{"description":"Arrival time.","$ref":"#/$defs/time"},"placeId":{"description":"Reference to places[].id.","$ref":"#/$defs/id"},"accommodationId":{"description":"Reference to logistics.accommodations[].id.","$ref":"#/$defs/id"},"title":{"type":"string"},"address":{"type":"string"},"notes":{"$ref":"#/$defs/text"},"travel":{"description":"How to get from the last stop (or from the start when there are no stops) to the end.","$ref":"#/$defs/travel"}},"unevaluatedProperties":false},"stop":{"title":"Stop","type":"object","anyOf":[{"required":["placeId"]},{"required":["title"]}],"properties":{"id":{"description":"Optional but recommended: keeps the 'done' state stable when stops are reordered.","$ref":"#/$defs/id"},"time":{"$ref":"#/$defs/time"},"placeId":{"description":"Reference to places[].id.","$ref":"#/$defs/id"},"title":{"description":"Label for a stop without a place (e.g. 'Lunch around the station'), or an override of the place name.","type":"string"},"via":{"description":"A point of passage, not a stop: a station or ropeway stop where the trip changes mode. It is not numbered, needs no time, and gives the travels before and after it their own directions. No missing-price or opening-hours warnings.","type":"boolean"},"bookedId":{"description":"Reference to logistics.reservations[].id. The stop is locked in edit mode: it can only move together with its reservation, and the day date/time must match the reservation.","$ref":"#/$defs/id"},"durationMin":{"$ref":"#/$defs/durationMin"},"price":{"description":"Cost of this stop. Ignored when bookedId points to a reservation with a price; otherwise overrides places[].price.","$ref":"#/$defs/price"},"priceFor":{"$ref":"#/$defs/priceFor"},"travel":{"$ref":"#/$defs/travel"},"audio":{"type":"array","items":{"$ref":"#/$defs/audioTrack"}},"tasks":{"description":"Small things to do during the stop (buy a transport card, get a SIM), listed under it. Their prices are added to the budget.","type":"array","items":{"$ref":"#/$defs/task"}},"notes":{"$ref":"#/$defs/text"}},"patternProperties":{"^x-":{}},"additionalProperties":false},"task":{"title":"Task","description":"Something to do during a stop, not a stop of its own.","type":"object","required":["title"],"properties":{"title":{"type":"string","minLength":1},"price":{"description":"Cost of the task, added to the day and trip totals.","$ref":"#/$defs/price"},"priceFor":{"$ref":"#/$defs/priceFor"},"url":{"description":"Where to read more or buy online.","$ref":"#/$defs/url"},"notes":{"$ref":"#/$defs/text"}},"patternProperties":{"^x-":{}},"additionalProperties":false},"day":{"title":"Day","type":"object","required":["date","stops"],"properties":{"date":{"$ref":"#/$defs/date"},"title":{"type":"string"},"notes":{"$ref":"#/$defs/text"},"start":{"$ref":"#/$defs/dayStart"},"stops":{"type":"array","items":{"$ref":"#/$defs/stop"}},"end":{"$ref":"#/$defs/dayEnd"}},"patternProperties":{"^x-":{}},"additionalProperties":false},"accommodation":{"title":"Accommodation","type":"object","required":["id","name","checkIn","checkOut"],"allOf":[{"$ref":"#/$defs/geo"}],"properties":{"id":{"$ref":"#/$defs/id"},"name":{"type":"string","minLength":1},"placeId":{"description":"Optional link to a place in the catalog.","$ref":"#/$defs/id"},"address":{"type":"string"},"googlePlaceId":{"type":"string"},"checkIn":{"anyOf":[{"$ref":"#/$defs/date"},{"$ref":"#/$defs/localDateTime"}]},"checkOut":{"anyOf":[{"$ref":"#/$defs/date"},{"$ref":"#/$defs/localDateTime"}]},"price":{"description":"Price of the whole stay. Usually for the room, so set priceFor: \"group\".","$ref":"#/$defs/price"},"priceFor":{"$ref":"#/$defs/priceFor"},"url":{"$ref":"#/$defs/url"},"notes":{"$ref":"#/$defs/text"}},"patternProperties":{"^x-":{}},"unevaluatedProperties":false},"transport":{"title":"Transport","type":"object","required":["id","type","title"],"properties":{"id":{"$ref":"#/$defs/id"},"type":{"enum":["flight","train","bus","ferry","car","pass","other"]},"title":{"type":"string","minLength":1},"from":{"type":"string"},"to":{"type":"string"},"departure":{"$ref":"#/$defs/localDateTime"},"departureTimezone":{"$ref":"#/$defs/timezone"},"arrival":{"$ref":"#/$defs/localDateTime"},"arrivalTimezone":{"$ref":"#/$defs/timezone"},"validFrom":{"description":"For passes.","$ref":"#/$defs/date"},"validTo":{"description":"For passes.","$ref":"#/$defs/date"},"price":{"$ref":"#/$defs/price"},"priceFor":{"$ref":"#/$defs/priceFor"},"url":{"$ref":"#/$defs/url"},"notes":{"$ref":"#/$defs/text"}},"patternProperties":{"^x-":{}},"additionalProperties":false},"reservation":{"title":"Reservation","type":"object","required":["id","title","date"],"properties":{"id":{"$ref":"#/$defs/id"},"title":{"type":"string","minLength":1},"placeId":{"$ref":"#/$defs/id"},"date":{"$ref":"#/$defs/date"},"time":{"$ref":"#/$defs/time"},"partySize":{"type":"integer","minimum":1},"price":{"$ref":"#/$defs/price"},"priceFor":{"$ref":"#/$defs/priceFor"},"url":{"$ref":"#/$defs/url"},"notes":{"$ref":"#/$defs/text"}},"patternProperties":{"^x-":{}},"additionalProperties":false},"logistics":{"title":"Logistics","type":"object","properties":{"accommodations":{"type":"array","items":{"$ref":"#/$defs/accommodation"}},"transports":{"type":"array","items":{"$ref":"#/$defs/transport"}},"reservations":{"type":"array","items":{"$ref":"#/$defs/reservation"}},"todos":{"description":"Things to do before the trip, listed in the Logistics tab.","type":"array","items":{"$ref":"#/$defs/todo"}}},"additionalProperties":false},"todo":{"title":"Todo","description":"Something to do before the trip (book, buy, apply for). The site can tick it on a device without changing this file.","type":"object","required":["id","title"],"properties":{"id":{"$ref":"#/$defs/id"},"title":{"type":"string","minLength":1},"done":{"description":"Already done (default false).","type":"boolean"},"due":{"description":"Date by which it should be done.","$ref":"#/$defs/date"},"outcome":{"description":"How it went, or notes.","$ref":"#/$defs/text"}},"patternProperties":{"^x-":{}},"additionalProperties":false},"tripResource":{"title":"TripResource","description":"A resource of the trip; type picks its kind (only link for now).","type":"object","required":["type"],"discriminator":{"propertyName":"type"},"oneOf":[{"$ref":"#/$defs/linkResource"}]},"linkResource":{"title":"LinkResource","description":"A link to a document or page, e.g. a subway map PDF: an http(s) URL or a file in the trip folder.","type":"object","required":["id","type","name","url"],"properties":{"id":{"$ref":"#/$defs/id"},"type":{"const":"link"},"name":{"description":"Text of the link.","type":"string","minLength":1},"url":{"description":"Absolute http(s) URL or a path relative to the trip folder (e.g. docs/metro-map.pdf).","$ref":"#/$defs/resource"},"description":{"description":"What the resource contains. Shown in the Resources tab only.","$ref":"#/$defs/text"},"placeIds":{"description":"References to places[].id: the resource is shown on these places and on their itinerary stops.","type":"array","items":{"$ref":"#/$defs/id"},"uniqueItems":true}},"patternProperties":{"^x-":{}},"additionalProperties":false}}};
+const schema31 = {"$schema":"https://json-schema.org/draft/2020-12/schema","$id":"https://travel-guide.local/schema/trip.schema.json","title":"Travel Guide trip","description":"One trip. Stored as trips/<slug>/trip.json or trip.json5; the folder name is the trip URL slug. All prices are in trip.currency. All local dates/times are in trip.timezone.","type":"object","required":["schemaVersion","trip","places","days"],"properties":{"$schema":{"type":"string"},"schemaVersion":{"const":1},"trip":{"$ref":"#/$defs/tripSettings"},"places":{"description":"Places catalog. Places not referenced by any stop are shown as the wishlist.","type":"array","items":{"$ref":"#/$defs/place"}},"days":{"type":"array","items":{"$ref":"#/$defs/day"}},"logistics":{"$ref":"#/$defs/logistics"},"resources":{"description":"Reference material for the trip (maps, documents, links), listed in the Resources tab and shown on the places they are linked to. The type says what kind of resource it is.","type":"array","items":{"$ref":"#/$defs/tripResource"}}},"patternProperties":{"^x-":{}},"additionalProperties":false,"$defs":{"id":{"title":"Id","description":"Identifier, unique within its collection (places, stops, each logistics list).","type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9_-]*$"},"date":{"title":"LocalDate","description":"Local date, YYYY-MM-DD.","type":"string","pattern":"^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$"},"time":{"title":"LocalTime","description":"Local time, HH:MM (24h).","type":"string","pattern":"^([01]\\d|2[0-3]):[0-5]\\d$"},"localDateTime":{"title":"LocalDateTime","description":"Local date-time without offset, YYYY-MM-DDTHH:MM. Interpreted in trip.timezone unless a timezone is given next to it.","type":"string","pattern":"^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])T([01]\\d|2[0-3]):[0-5]\\d$"},"timezone":{"title":"Timezone","description":"IANA timezone name, e.g. Asia/Tokyo.","type":"string","pattern":"^[A-Za-z_]+(/[A-Za-z0-9_+-]+)*$"},"language":{"title":"Language","description":"BCP 47 language tag, e.g. it, en, ja, en-GB.","type":"string","pattern":"^[a-z]{2,3}(-[A-Z]{2})?$"},"currency":{"title":"Currency","description":"ISO 4217 code, e.g. JPY, EUR.","type":"string","pattern":"^[A-Z]{3}$"},"price":{"title":"Price","description":"Amount in trip.currency, per person unless the object sets priceFor: \"group\" (see trip.travelers).","type":"number","minimum":0},"priceFor":{"title":"PriceFor","description":"Who the price is for: one person (the default) or the whole group of trip.travelers, e.g. a hotel room or a taxi. The budget divides group prices by trip.travelers.","enum":["person","group"]},"durationMin":{"title":"DurationMin","description":"Duration in minutes.","type":"integer","minimum":0},"resource":{"title":"Resource","description":"Absolute http(s) URL or a path relative to the trip folder (e.g. audio/museum.mp3).","type":"string","minLength":1},"url":{"title":"Url","type":"string","pattern":"^https?://"},"text":{"title":"MarkdownText","description":"Free text with a little Markdown: **bold**, *italic*, `code`, [links](https://…), lists (lines starting with - or 1.), blank lines between paragraphs.","type":"string"},"geo":{"title":"Geo","type":"object","properties":{"lat":{"type":"number","minimum":-90,"maximum":90},"lng":{"type":"number","minimum":-180,"maximum":180}},"dependentRequired":{"lat":["lng"],"lng":["lat"]}},"tripSettings":{"title":"TripSettings","type":"object","required":["title","startDate","endDate","timezone","currency","language"],"properties":{"title":{"type":"string","minLength":1},"subtitle":{"type":"string"},"description":{"$ref":"#/$defs/text"},"startDate":{"$ref":"#/$defs/date"},"endDate":{"$ref":"#/$defs/date"},"timezone":{"$ref":"#/$defs/timezone"},"currency":{"description":"Currency of every price in this file.","$ref":"#/$defs/currency"},"convertCurrency":{"description":"Rough fixed conversion shown next to prices, e.g. 1700 ¥ (≈ 10 €). Not live exchange rates.","type":"object","required":["currency","oneEquals"],"properties":{"currency":{"$ref":"#/$defs/currency"},"oneEquals":{"description":"How many units of trip.currency make 1 unit of this currency. With trip.currency JPY and currency EUR: 170 means 1 € = 170 ¥.","type":"number","exclusiveMinimum":0}},"additionalProperties":false},"travelers":{"description":"How many people the trip is for. Prices are per person; prices with priceFor: \"group\" are split among them. Defaults to 1.","type":"integer","minimum":1},"language":{"description":"Language of the trip content. Also the default UI language when it is it or en.","$ref":"#/$defs/language"},"cover":{"$ref":"#/$defs/resource"}},"patternProperties":{"^x-":{}},"additionalProperties":false},"openingHours":{"title":"OpeningHours","type":"object","properties":{"text":{"description":"Human-readable hours, shown as is.","type":"string"},"weekly":{"description":"Machine-readable hours used for 'closed at that time' warnings. Missing day = closed. Ranges are HH:MM-HH:MM; an end past midnight may use 24:00-29:59.","type":"object","propertyNames":{"enum":["mon","tue","wed","thu","fri","sat","sun"]},"additionalProperties":{"type":"array","items":{"type":"string","pattern":"^([01]\\d|2[0-3]):[0-5]\\d-([01]\\d|2[0-9]):[0-5]\\d$"}}},"closures":{"description":"Human-readable closing days / holidays, e.g. 'Closed on Mondays, or Tuesday if Monday is a holiday'.","type":"string"},"closedDates":{"type":"array","items":{"$ref":"#/$defs/date"}}},"additionalProperties":false},"audioTrack":{"title":"AudioTrack","type":"object","required":["title"],"anyOf":[{"required":["src"]},{"required":["script"]}],"properties":{"id":{"$ref":"#/$defs/id"},"title":{"type":"string","minLength":1},"language":{"$ref":"#/$defs/language"},"src":{"description":"Audio file (mp3, m4a, ogg), usually relative to the trip folder.","$ref":"#/$defs/resource"},"durationSec":{"type":"integer","minimum":0},"transcript":{"$ref":"#/$defs/text"},"script":{"description":"Text to read with text-to-speech: `npm run audio` generates audio/tts/<hash>.mp3 and the build publishes it as src (and the script as transcript, when there is none). Ignored when src is set.","type":"string","minLength":1},"voice":{"description":"Text-to-speech voice for script. The language is the track language, else the trip language.","type":"string","enum":["female","male"],"default":"female"}},"additionalProperties":false},"place":{"title":"Place","type":"object","required":["id","name"],"allOf":[{"$ref":"#/$defs/geo"}],"properties":{"id":{"$ref":"#/$defs/id"},"name":{"type":"string","minLength":1},"status":{"description":"Defaults to open. Stops on a closed place raise a warning.","enum":["open","closedTemporarily","closedPermanently"]},"category":{"description":"Free category used for filters, e.g. see, food, shop, fun, hotel, info.","type":"string"},"icon":{"description":"Icon name, e.g. temple, ramen, onsen.","type":"string"},"stars":{"description":"Rating / importance.","type":"integer","minimum":0,"maximum":5},"tags":{"type":"array","items":{"type":"string"},"uniqueItems":true},"description":{"description":"Short description (one line). Inline Markdown is allowed: **bold**, *italic*, `code`, [links](https://…).","type":"string"},"info":{"description":"Long description.","$ref":"#/$defs/text"},"tip":{"description":"Practical advice, highlighted in the UI.","$ref":"#/$defs/text"},"visitDuration":{"description":"Suggested visit time as text, e.g. '2-3 hours; 4.5 if you join the workshops'.","type":"string"},"directions":{"description":"How to get there.","$ref":"#/$defs/text"},"url":{"$ref":"#/$defs/url"},"bookingUrl":{"description":"Where to book (hotels, restaurants, tickets).","$ref":"#/$defs/url"},"image":{"$ref":"#/$defs/resource"},"address":{"type":"string"},"phone":{"type":"string"},"googlePlaceId":{"type":"string"},"openingHours":{"$ref":"#/$defs/openingHours"},"price":{"description":"Typical cost (entrance ticket, average meal) as a number. Used when a stop has no price of its own.","$ref":"#/$defs/price"},"priceFor":{"$ref":"#/$defs/priceFor"},"priceInfo":{"description":"Price details as text, e.g. 'adults 630 yen, students 210 yen, children free'.","type":"string"},"audio":{"type":"array","items":{"$ref":"#/$defs/audioTrack"}},"notes":{"$ref":"#/$defs/text"}},"patternProperties":{"^x-":{}},"unevaluatedProperties":false},"travel":{"title":"Travel","description":"How to reach this stop from the previous one (or from day.start for the first stop). Drawn as a route on the day map using the matching Google Maps travel mode.","type":"object","required":["mode"],"properties":{"mode":{"description":"Google Maps mapping: walk -> walking; train, subway, bus, tram, ferry -> transit; taxi, car -> driving; bike -> bicycling; cablecar (ropeway, funicular), flight, other -> straight line, and no directions link.","enum":["walk","train","subway","bus","tram","ferry","cablecar","taxi","car","bike","flight","other"]},"durationMin":{"$ref":"#/$defs/durationMin"},"distanceKm":{"description":"Manual distance. When missing, the build computes it (route service, or straight line as a fallback). Walk legs add up to the day's walking km.","type":"number","minimum":0},"price":{"$ref":"#/$defs/price"},"priceFor":{"$ref":"#/$defs/priceFor"},"line":{"description":"Line / service name, e.g. JR Sanyo Line. The stations go in from and to.","type":"string"},"from":{"description":"Where you get on: station, stop, pier (e.g. Shinagawa). Shown as 'from → to' under the line.","type":"string"},"to":{"description":"Where you get off: station, stop, pier (e.g. Okachimachi).","type":"string"},"transportId":{"description":"Reference to logistics.transports[].id: the flight, train or pass used for this move (e.g. a rail pass). Its price stays in the logistics; the travel price is what is paid on top.","$ref":"#/$defs/id"},"notes":{"$ref":"#/$defs/text"}},"additionalProperties":false},"dayStart":{"title":"DayStart","description":"Where and when the day starts: a place, an accommodation, or a free point. Without any of them the place is the default (the accommodation of the previous night) and only the time and notes are set.","type":"object","anyOf":[{"required":["placeId"]},{"required":["accommodationId"]},{"required":["title","lat","lng"]},{"description":"No location: the default point, with only a time, notes (and travel).","not":{"anyOf":[{"required":["placeId"]},{"required":["accommodationId"]},{"required":["title"]},{"required":["address"]},{"required":["lat"]},{"required":["lng"]}]}}],"allOf":[{"$ref":"#/$defs/geo"}],"properties":{"time":{"description":"Planned departure time from the start point.","$ref":"#/$defs/time"},"placeId":{"description":"Reference to places[].id.","$ref":"#/$defs/id"},"accommodationId":{"description":"Reference to logistics.accommodations[].id.","$ref":"#/$defs/id"},"title":{"type":"string"},"address":{"type":"string"},"notes":{"$ref":"#/$defs/text"}},"unevaluatedProperties":false},"dayEnd":{"title":"DayEnd","description":"Where the day ends. Defaults to the accommodation of that night, else the start of the next day; the last day has no default. Without a place, accommodation or free point it only sets the time, notes and travel of the default end.","type":"object","anyOf":[{"required":["placeId"]},{"required":["accommodationId"]},{"required":["title","lat","lng"]},{"description":"No location: the default point, with only a time, notes (and travel).","not":{"anyOf":[{"required":["placeId"]},{"required":["accommodationId"]},{"required":["title"]},{"required":["address"]},{"required":["lat"]},{"required":["lng"]}]}}],"allOf":[{"$ref":"#/$defs/geo"}],"properties":{"time":{"description":"Arrival time.","$ref":"#/$defs/time"},"placeId":{"description":"Reference to places[].id.","$ref":"#/$defs/id"},"accommodationId":{"description":"Reference to logistics.accommodations[].id.","$ref":"#/$defs/id"},"title":{"type":"string"},"address":{"type":"string"},"notes":{"$ref":"#/$defs/text"},"travel":{"description":"How to get from the last stop (or from the start when there are no stops) to the end.","$ref":"#/$defs/travel"}},"unevaluatedProperties":false},"stop":{"title":"Stop","type":"object","anyOf":[{"required":["placeId"]},{"required":["title"]},{"required":["placeholder"]}],"if":{"required":["placeholder"]},"then":{"description":"A placeholder has no place yet: it can't be booked, reached, or have tasks and audio.","properties":{"placeId":false,"via":false,"bookedId":false,"travel":false,"tasks":false,"audio":false}},"properties":{"placeholder":{"description":"A hole still to fill in the plan: something goes here, but what is not decided yet. Optional `title` (a hint: 'Lunch around Shibuya'), `time`, `durationMin`, `price` (shown, never counted in the budget) and `notes`. It is not numbered, not on the map nor on the route, and the check lists it as a warning. When decided, drop the flag and set `placeId` or `title`.","const":true},"id":{"description":"Optional but recommended: keeps the 'done' state stable when stops are reordered.","$ref":"#/$defs/id"},"time":{"$ref":"#/$defs/time"},"placeId":{"description":"Reference to places[].id.","$ref":"#/$defs/id"},"title":{"description":"Label for a stop without a place (e.g. 'Lunch around the station'), or an override of the place name.","type":"string"},"via":{"description":"A point of passage, not a stop: a station or ropeway stop where the trip changes mode. It is not numbered, needs no time, and gives the travels before and after it their own directions. No missing-price or opening-hours warnings.","type":"boolean"},"bookedId":{"description":"Reference to logistics.reservations[].id. The stop is locked in edit mode: it can only move together with its reservation, and the day date/time must match the reservation.","$ref":"#/$defs/id"},"durationMin":{"$ref":"#/$defs/durationMin"},"price":{"description":"Cost of this stop. Ignored when bookedId points to a reservation with a price; otherwise overrides places[].price.","$ref":"#/$defs/price"},"priceFor":{"$ref":"#/$defs/priceFor"},"travel":{"$ref":"#/$defs/travel"},"audio":{"type":"array","items":{"$ref":"#/$defs/audioTrack"}},"tasks":{"description":"Small things to do during the stop (buy a transport card, get a SIM), listed under it. Their prices are added to the budget.","type":"array","items":{"$ref":"#/$defs/task"}},"notes":{"$ref":"#/$defs/text"}},"patternProperties":{"^x-":{}},"additionalProperties":false},"task":{"title":"Task","description":"Something to do during a stop, not a stop of its own.","type":"object","required":["title"],"properties":{"title":{"type":"string","minLength":1},"price":{"description":"Cost of the task, added to the day and trip totals.","$ref":"#/$defs/price"},"priceFor":{"$ref":"#/$defs/priceFor"},"url":{"description":"Where to read more or buy online.","$ref":"#/$defs/url"},"notes":{"$ref":"#/$defs/text"}},"patternProperties":{"^x-":{}},"additionalProperties":false},"day":{"title":"Day","type":"object","required":["date","stops"],"properties":{"date":{"$ref":"#/$defs/date"},"title":{"type":"string"},"notes":{"$ref":"#/$defs/text"},"start":{"$ref":"#/$defs/dayStart"},"stops":{"type":"array","items":{"$ref":"#/$defs/stop"}},"end":{"$ref":"#/$defs/dayEnd"}},"patternProperties":{"^x-":{}},"additionalProperties":false},"accommodation":{"title":"Accommodation","type":"object","required":["id","name","checkIn","checkOut"],"allOf":[{"$ref":"#/$defs/geo"}],"properties":{"id":{"$ref":"#/$defs/id"},"name":{"type":"string","minLength":1},"placeId":{"description":"Optional link to a place in the catalog.","$ref":"#/$defs/id"},"address":{"type":"string"},"googlePlaceId":{"type":"string"},"checkIn":{"anyOf":[{"$ref":"#/$defs/date"},{"$ref":"#/$defs/localDateTime"}]},"checkOut":{"anyOf":[{"$ref":"#/$defs/date"},{"$ref":"#/$defs/localDateTime"}]},"price":{"description":"Price of the whole stay. Usually for the room, so set priceFor: \"group\".","$ref":"#/$defs/price"},"priceFor":{"$ref":"#/$defs/priceFor"},"url":{"$ref":"#/$defs/url"},"notes":{"$ref":"#/$defs/text"}},"patternProperties":{"^x-":{}},"unevaluatedProperties":false},"transport":{"title":"Transport","type":"object","required":["id","type","title"],"properties":{"id":{"$ref":"#/$defs/id"},"type":{"enum":["flight","train","bus","ferry","car","pass","other"]},"title":{"type":"string","minLength":1},"from":{"type":"string"},"to":{"type":"string"},"departure":{"$ref":"#/$defs/localDateTime"},"departureTimezone":{"$ref":"#/$defs/timezone"},"arrival":{"$ref":"#/$defs/localDateTime"},"arrivalTimezone":{"$ref":"#/$defs/timezone"},"validFrom":{"description":"For passes.","$ref":"#/$defs/date"},"validTo":{"description":"For passes.","$ref":"#/$defs/date"},"price":{"$ref":"#/$defs/price"},"priceFor":{"$ref":"#/$defs/priceFor"},"url":{"$ref":"#/$defs/url"},"notes":{"$ref":"#/$defs/text"}},"patternProperties":{"^x-":{}},"additionalProperties":false},"reservation":{"title":"Reservation","type":"object","required":["id","title","date"],"properties":{"id":{"$ref":"#/$defs/id"},"title":{"type":"string","minLength":1},"placeId":{"$ref":"#/$defs/id"},"date":{"$ref":"#/$defs/date"},"time":{"$ref":"#/$defs/time"},"partySize":{"type":"integer","minimum":1},"price":{"$ref":"#/$defs/price"},"priceFor":{"$ref":"#/$defs/priceFor"},"url":{"$ref":"#/$defs/url"},"notes":{"$ref":"#/$defs/text"}},"patternProperties":{"^x-":{}},"additionalProperties":false},"logistics":{"title":"Logistics","type":"object","properties":{"accommodations":{"type":"array","items":{"$ref":"#/$defs/accommodation"}},"transports":{"type":"array","items":{"$ref":"#/$defs/transport"}},"reservations":{"type":"array","items":{"$ref":"#/$defs/reservation"}},"todos":{"description":"Things to do before the trip, listed in the Logistics tab.","type":"array","items":{"$ref":"#/$defs/todo"}}},"additionalProperties":false},"todo":{"title":"Todo","description":"Something to do before the trip (book, buy, apply for). The site can tick it on a device without changing this file.","type":"object","required":["id","title"],"properties":{"id":{"$ref":"#/$defs/id"},"title":{"type":"string","minLength":1},"done":{"description":"Already done (default false).","type":"boolean"},"due":{"description":"Date by which it should be done.","$ref":"#/$defs/date"},"outcome":{"description":"How it went, or notes.","$ref":"#/$defs/text"}},"patternProperties":{"^x-":{}},"additionalProperties":false},"tripResource":{"title":"TripResource","description":"A resource of the trip; type picks its kind (only link for now).","type":"object","required":["type"],"discriminator":{"propertyName":"type"},"oneOf":[{"$ref":"#/$defs/linkResource"}]},"linkResource":{"title":"LinkResource","description":"A link to a document or page, e.g. a subway map PDF: an http(s) URL or a file in the trip folder.","type":"object","required":["id","type","name","url"],"properties":{"id":{"$ref":"#/$defs/id"},"type":{"const":"link"},"name":{"description":"Text of the link.","type":"string","minLength":1},"url":{"description":"Absolute http(s) URL or a path relative to the trip folder (e.g. docs/metro-map.pdf).","$ref":"#/$defs/resource"},"description":{"description":"What the resource contains. Shown in the Resources tab only.","$ref":"#/$defs/text"},"placeIds":{"description":"References to places[].id: the resource is shown on these places and on their itinerary stops.","type":"array","items":{"$ref":"#/$defs/id"},"uniqueItems":true}},"patternProperties":{"^x-":{}},"additionalProperties":false}}};
 const pattern4 = new RegExp("^x-", "u");
 const schema32 = {"title":"TripSettings","type":"object","required":["title","startDate","endDate","timezone","currency","language"],"properties":{"title":{"type":"string","minLength":1},"subtitle":{"type":"string"},"description":{"$ref":"#/$defs/text"},"startDate":{"$ref":"#/$defs/date"},"endDate":{"$ref":"#/$defs/date"},"timezone":{"$ref":"#/$defs/timezone"},"currency":{"description":"Currency of every price in this file.","$ref":"#/$defs/currency"},"convertCurrency":{"description":"Rough fixed conversion shown next to prices, e.g. 1700 ¥ (≈ 10 €). Not live exchange rates.","type":"object","required":["currency","oneEquals"],"properties":{"currency":{"$ref":"#/$defs/currency"},"oneEquals":{"description":"How many units of trip.currency make 1 unit of this currency. With trip.currency JPY and currency EUR: 170 means 1 € = 170 ¥.","type":"number","exclusiveMinimum":0}},"additionalProperties":false},"travelers":{"description":"How many people the trip is for. Prices are per person; prices with priceFor: \"group\" are split among them. Defaults to 1.","type":"integer","minimum":1},"language":{"description":"Language of the trip content. Also the default UI language when it is it or en.","$ref":"#/$defs/language"},"cover":{"$ref":"#/$defs/resource"}},"patternProperties":{"^x-":{}},"additionalProperties":false};
 const schema33 = {"title":"MarkdownText","description":"Free text with a little Markdown: **bold**, *italic*, `code`, [links](https://…), lists (lines starting with - or 1.), blank lines between paragraphs.","type":"string"};
@@ -2081,7 +2081,7 @@ return errors === 0;
 }
 validate30.evaluated = {"props":true,"dynamicProps":false,"dynamicItems":false};
 
-const schema69 = {"title":"Stop","type":"object","anyOf":[{"required":["placeId"]},{"required":["title"]}],"properties":{"id":{"description":"Optional but recommended: keeps the 'done' state stable when stops are reordered.","$ref":"#/$defs/id"},"time":{"$ref":"#/$defs/time"},"placeId":{"description":"Reference to places[].id.","$ref":"#/$defs/id"},"title":{"description":"Label for a stop without a place (e.g. 'Lunch around the station'), or an override of the place name.","type":"string"},"via":{"description":"A point of passage, not a stop: a station or ropeway stop where the trip changes mode. It is not numbered, needs no time, and gives the travels before and after it their own directions. No missing-price or opening-hours warnings.","type":"boolean"},"bookedId":{"description":"Reference to logistics.reservations[].id. The stop is locked in edit mode: it can only move together with its reservation, and the day date/time must match the reservation.","$ref":"#/$defs/id"},"durationMin":{"$ref":"#/$defs/durationMin"},"price":{"description":"Cost of this stop. Ignored when bookedId points to a reservation with a price; otherwise overrides places[].price.","$ref":"#/$defs/price"},"priceFor":{"$ref":"#/$defs/priceFor"},"travel":{"$ref":"#/$defs/travel"},"audio":{"type":"array","items":{"$ref":"#/$defs/audioTrack"}},"tasks":{"description":"Small things to do during the stop (buy a transport card, get a SIM), listed under it. Their prices are added to the budget.","type":"array","items":{"$ref":"#/$defs/task"}},"notes":{"$ref":"#/$defs/text"}},"patternProperties":{"^x-":{}},"additionalProperties":false};
+const schema69 = {"title":"Stop","type":"object","anyOf":[{"required":["placeId"]},{"required":["title"]},{"required":["placeholder"]}],"if":{"required":["placeholder"]},"then":{"description":"A placeholder has no place yet: it can't be booked, reached, or have tasks and audio.","properties":{"placeId":false,"via":false,"bookedId":false,"travel":false,"tasks":false,"audio":false}},"properties":{"placeholder":{"description":"A hole still to fill in the plan: something goes here, but what is not decided yet. Optional `title` (a hint: 'Lunch around Shibuya'), `time`, `durationMin`, `price` (shown, never counted in the budget) and `notes`. It is not numbered, not on the map nor on the route, and the check lists it as a warning. When decided, drop the flag and set `placeId` or `title`.","const":true},"id":{"description":"Optional but recommended: keeps the 'done' state stable when stops are reordered.","$ref":"#/$defs/id"},"time":{"$ref":"#/$defs/time"},"placeId":{"description":"Reference to places[].id.","$ref":"#/$defs/id"},"title":{"description":"Label for a stop without a place (e.g. 'Lunch around the station'), or an override of the place name.","type":"string"},"via":{"description":"A point of passage, not a stop: a station or ropeway stop where the trip changes mode. It is not numbered, needs no time, and gives the travels before and after it their own directions. No missing-price or opening-hours warnings.","type":"boolean"},"bookedId":{"description":"Reference to logistics.reservations[].id. The stop is locked in edit mode: it can only move together with its reservation, and the day date/time must match the reservation.","$ref":"#/$defs/id"},"durationMin":{"$ref":"#/$defs/durationMin"},"price":{"description":"Cost of this stop. Ignored when bookedId points to a reservation with a price; otherwise overrides places[].price.","$ref":"#/$defs/price"},"priceFor":{"$ref":"#/$defs/priceFor"},"travel":{"$ref":"#/$defs/travel"},"audio":{"type":"array","items":{"$ref":"#/$defs/audioTrack"}},"tasks":{"description":"Small things to do during the stop (buy a transport card, get a SIM), listed under it. Their prices are added to the budget.","type":"array","items":{"$ref":"#/$defs/task"}},"notes":{"$ref":"#/$defs/text"}},"patternProperties":{"^x-":{}},"additionalProperties":false};
 const schema74 = {"title":"DurationMin","description":"Duration in minutes.","type":"integer","minimum":0};
 const schema77 = {"title":"Travel","description":"How to reach this stop from the previous one (or from day.start for the first stop). Drawn as a route on the day map using the matching Google Maps travel mode.","type":"object","required":["mode"],"properties":{"mode":{"description":"Google Maps mapping: walk -> walking; train, subway, bus, tram, ferry -> transit; taxi, car -> driving; bike -> bicycling; cablecar (ropeway, funicular), flight, other -> straight line, and no directions link.","enum":["walk","train","subway","bus","tram","ferry","cablecar","taxi","car","bike","flight","other"]},"durationMin":{"$ref":"#/$defs/durationMin"},"distanceKm":{"description":"Manual distance. When missing, the build computes it (route service, or straight line as a fallback). Walk legs add up to the day's walking km.","type":"number","minimum":0},"price":{"$ref":"#/$defs/price"},"priceFor":{"$ref":"#/$defs/priceFor"},"line":{"description":"Line / service name, e.g. JR Sanyo Line. The stations go in from and to.","type":"string"},"from":{"description":"Where you get on: station, stop, pier (e.g. Shinagawa). Shown as 'from → to' under the line.","type":"string"},"to":{"description":"Where you get off: station, stop, pier (e.g. Okachimachi).","type":"string"},"transportId":{"description":"Reference to logistics.transports[].id: the flight, train or pass used for this move (e.g. a rail pass). Its price stays in the logistics; the travel price is what is paid on top.","$ref":"#/$defs/id"},"notes":{"$ref":"#/$defs/text"}},"additionalProperties":false};
 
@@ -2502,13 +2502,28 @@ errors++;
 }
 var _valid0 = _errs3 === errors;
 valid0 = valid0 || _valid0;
-if(!valid0){
-const err2 = {instancePath,schemaPath:"#/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
+const _errs4 = errors;
+if(data && typeof data == "object" && !Array.isArray(data)){
+if(data.placeholder === undefined){
+const err2 = {instancePath,schemaPath:"#/anyOf/2/required",keyword:"required",params:{missingProperty: "placeholder"},message:"must have required property '"+"placeholder"+"'"};
 if(vErrors === null){
 vErrors = [err2];
 }
 else {
 vErrors.push(err2);
+}
+errors++;
+}
+}
+var _valid0 = _errs4 === errors;
+valid0 = valid0 || _valid0;
+if(!valid0){
+const err3 = {instancePath,schemaPath:"#/anyOf",keyword:"anyOf",params:{},message:"must match a schema in anyOf"};
+if(vErrors === null){
+vErrors = [err3];
+}
+else {
+vErrors.push(err3);
 }
 errors++;
 }
@@ -2523,24 +2538,13 @@ vErrors = null;
 }
 }
 }
+const _errs5 = errors;
+let valid1 = true;
+const _errs6 = errors;
 if(data && typeof data == "object" && !Array.isArray(data)){
-for(const key0 in data){
-if(!((func1.call(schema69.properties, key0)) || (pattern4.test(key0)))){
-const err3 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
-if(vErrors === null){
-vErrors = [err3];
-}
-else {
-vErrors.push(err3);
-}
-errors++;
-}
-}
-if(data.id !== undefined){
-let data0 = data.id;
-if(typeof data0 === "string"){
-if(!pattern12.test(data0)){
-const err4 = {instancePath:instancePath+"/id",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9_-]*$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9_-]*$"+"\""};
+let missing0;
+if((data.placeholder === undefined) && (missing0 = "placeholder")){
+const err4 = {};
 if(vErrors === null){
 vErrors = [err4];
 }
@@ -2550,8 +2554,21 @@ vErrors.push(err4);
 errors++;
 }
 }
+var _valid1 = _errs6 === errors;
+errors = _errs5;
+if(vErrors !== null){
+if(_errs5){
+vErrors.length = _errs5;
+}
 else {
-const err5 = {instancePath:instancePath+"/id",schemaPath:"#/$defs/id/type",keyword:"type",params:{type: "string"},message:"must be string"};
+vErrors = null;
+}
+}
+if(_valid1){
+const _errs7 = errors;
+if(data && typeof data == "object" && !Array.isArray(data)){
+if(data.placeId !== undefined){
+const err5 = {instancePath:instancePath+"/placeId",schemaPath:"#/then/properties/placeId/false schema",keyword:"false schema",params:{},message:"boolean schema is false"};
 if(vErrors === null){
 vErrors = [err5];
 }
@@ -2560,12 +2577,8 @@ vErrors.push(err5);
 }
 errors++;
 }
-}
-if(data.time !== undefined){
-let data1 = data.time;
-if(typeof data1 === "string"){
-if(!pattern22.test(data1)){
-const err6 = {instancePath:instancePath+"/time",schemaPath:"#/$defs/time/pattern",keyword:"pattern",params:{pattern: "^([01]\\d|2[0-3]):[0-5]\\d$"},message:"must match pattern \""+"^([01]\\d|2[0-3]):[0-5]\\d$"+"\""};
+if(data.via !== undefined){
+const err6 = {instancePath:instancePath+"/via",schemaPath:"#/then/properties/via/false schema",keyword:"false schema",params:{},message:"boolean schema is false"};
 if(vErrors === null){
 vErrors = [err6];
 }
@@ -2574,9 +2587,8 @@ vErrors.push(err6);
 }
 errors++;
 }
-}
-else {
-const err7 = {instancePath:instancePath+"/time",schemaPath:"#/$defs/time/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(data.bookedId !== undefined){
+const err7 = {instancePath:instancePath+"/bookedId",schemaPath:"#/then/properties/bookedId/false schema",keyword:"false schema",params:{},message:"boolean schema is false"};
 if(vErrors === null){
 vErrors = [err7];
 }
@@ -2585,12 +2597,8 @@ vErrors.push(err7);
 }
 errors++;
 }
-}
-if(data.placeId !== undefined){
-let data2 = data.placeId;
-if(typeof data2 === "string"){
-if(!pattern12.test(data2)){
-const err8 = {instancePath:instancePath+"/placeId",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9_-]*$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9_-]*$"+"\""};
+if(data.travel !== undefined){
+const err8 = {instancePath:instancePath+"/travel",schemaPath:"#/then/properties/travel/false schema",keyword:"false schema",params:{},message:"boolean schema is false"};
 if(vErrors === null){
 vErrors = [err8];
 }
@@ -2599,9 +2607,8 @@ vErrors.push(err8);
 }
 errors++;
 }
-}
-else {
-const err9 = {instancePath:instancePath+"/placeId",schemaPath:"#/$defs/id/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(data.tasks !== undefined){
+const err9 = {instancePath:instancePath+"/tasks",schemaPath:"#/then/properties/tasks/false schema",keyword:"false schema",params:{},message:"boolean schema is false"};
 if(vErrors === null){
 vErrors = [err9];
 }
@@ -2610,10 +2617,8 @@ vErrors.push(err9);
 }
 errors++;
 }
-}
-if(data.title !== undefined){
-if(typeof data.title !== "string"){
-const err10 = {instancePath:instancePath+"/title",schemaPath:"#/properties/title/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(data.audio !== undefined){
+const err10 = {instancePath:instancePath+"/audio",schemaPath:"#/then/properties/audio/false schema",keyword:"false schema",params:{},message:"boolean schema is false"};
 if(vErrors === null){
 vErrors = [err10];
 }
@@ -2623,9 +2628,20 @@ vErrors.push(err10);
 errors++;
 }
 }
-if(data.via !== undefined){
-if(typeof data.via !== "boolean"){
-const err11 = {instancePath:instancePath+"/via",schemaPath:"#/properties/via/type",keyword:"type",params:{type: "boolean"},message:"must be boolean"};
+var _valid1 = _errs7 === errors;
+valid1 = _valid1;
+if(valid1){
+var props0 = {};
+props0.placeId = true;
+props0.via = true;
+props0.bookedId = true;
+props0.travel = true;
+props0.tasks = true;
+props0.audio = true;
+}
+}
+if(!valid1){
+const err11 = {instancePath,schemaPath:"#/if",keyword:"if",params:{failingKeyword: "then"},message:"must match \"then\" schema"};
 if(vErrors === null){
 vErrors = [err11];
 }
@@ -2634,12 +2650,10 @@ vErrors.push(err11);
 }
 errors++;
 }
-}
-if(data.bookedId !== undefined){
-let data5 = data.bookedId;
-if(typeof data5 === "string"){
-if(!pattern12.test(data5)){
-const err12 = {instancePath:instancePath+"/bookedId",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9_-]*$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9_-]*$"+"\""};
+if(data && typeof data == "object" && !Array.isArray(data)){
+for(const key0 in data){
+if(!((func1.call(schema69.properties, key0)) || (pattern4.test(key0)))){
+const err12 = {instancePath,schemaPath:"#/additionalProperties",keyword:"additionalProperties",params:{additionalProperty: key0},message:"must NOT have additional properties"};
 if(vErrors === null){
 vErrors = [err12];
 }
@@ -2649,8 +2663,9 @@ vErrors.push(err12);
 errors++;
 }
 }
-else {
-const err13 = {instancePath:instancePath+"/bookedId",schemaPath:"#/$defs/id/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(data.placeholder !== undefined){
+if(true !== data.placeholder){
+const err13 = {instancePath:instancePath+"/placeholder",schemaPath:"#/properties/placeholder/const",keyword:"const",params:{allowedValue: true},message:"must be equal to constant"};
 if(vErrors === null){
 vErrors = [err13];
 }
@@ -2660,10 +2675,11 @@ vErrors.push(err13);
 errors++;
 }
 }
-if(data.durationMin !== undefined){
-let data6 = data.durationMin;
-if(!(((typeof data6 == "number") && (!(data6 % 1) && !isNaN(data6))) && (isFinite(data6)))){
-const err14 = {instancePath:instancePath+"/durationMin",schemaPath:"#/$defs/durationMin/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(data.id !== undefined){
+let data7 = data.id;
+if(typeof data7 === "string"){
+if(!pattern12.test(data7)){
+const err14 = {instancePath:instancePath+"/id",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9_-]*$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9_-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err14];
 }
@@ -2672,9 +2688,9 @@ vErrors.push(err14);
 }
 errors++;
 }
-if((typeof data6 == "number") && (isFinite(data6))){
-if(data6 < 0 || isNaN(data6)){
-const err15 = {instancePath:instancePath+"/durationMin",schemaPath:"#/$defs/durationMin/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+}
+else {
+const err15 = {instancePath:instancePath+"/id",schemaPath:"#/$defs/id/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err15];
 }
@@ -2684,12 +2700,11 @@ vErrors.push(err15);
 errors++;
 }
 }
-}
-if(data.price !== undefined){
-let data7 = data.price;
-if((typeof data7 == "number") && (isFinite(data7))){
-if(data7 < 0 || isNaN(data7)){
-const err16 = {instancePath:instancePath+"/price",schemaPath:"#/$defs/price/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(data.time !== undefined){
+let data8 = data.time;
+if(typeof data8 === "string"){
+if(!pattern22.test(data8)){
+const err16 = {instancePath:instancePath+"/time",schemaPath:"#/$defs/time/pattern",keyword:"pattern",params:{pattern: "^([01]\\d|2[0-3]):[0-5]\\d$"},message:"must match pattern \""+"^([01]\\d|2[0-3]):[0-5]\\d$"+"\""};
 if(vErrors === null){
 vErrors = [err16];
 }
@@ -2700,7 +2715,7 @@ errors++;
 }
 }
 else {
-const err17 = {instancePath:instancePath+"/price",schemaPath:"#/$defs/price/type",keyword:"type",params:{type: "number"},message:"must be number"};
+const err17 = {instancePath:instancePath+"/time",schemaPath:"#/$defs/time/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
 vErrors = [err17];
 }
@@ -2710,15 +2725,139 @@ vErrors.push(err17);
 errors++;
 }
 }
-if(data.priceFor !== undefined){
-let data8 = data.priceFor;
-if(!((data8 === "person") || (data8 === "group"))){
-const err18 = {instancePath:instancePath+"/priceFor",schemaPath:"#/$defs/priceFor/enum",keyword:"enum",params:{allowedValues: schema53.enum},message:"must be equal to one of the allowed values"};
+if(data.placeId !== undefined){
+let data9 = data.placeId;
+if(typeof data9 === "string"){
+if(!pattern12.test(data9)){
+const err18 = {instancePath:instancePath+"/placeId",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9_-]*$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9_-]*$"+"\""};
 if(vErrors === null){
 vErrors = [err18];
 }
 else {
 vErrors.push(err18);
+}
+errors++;
+}
+}
+else {
+const err19 = {instancePath:instancePath+"/placeId",schemaPath:"#/$defs/id/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err19];
+}
+else {
+vErrors.push(err19);
+}
+errors++;
+}
+}
+if(data.title !== undefined){
+if(typeof data.title !== "string"){
+const err20 = {instancePath:instancePath+"/title",schemaPath:"#/properties/title/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err20];
+}
+else {
+vErrors.push(err20);
+}
+errors++;
+}
+}
+if(data.via !== undefined){
+if(typeof data.via !== "boolean"){
+const err21 = {instancePath:instancePath+"/via",schemaPath:"#/properties/via/type",keyword:"type",params:{type: "boolean"},message:"must be boolean"};
+if(vErrors === null){
+vErrors = [err21];
+}
+else {
+vErrors.push(err21);
+}
+errors++;
+}
+}
+if(data.bookedId !== undefined){
+let data12 = data.bookedId;
+if(typeof data12 === "string"){
+if(!pattern12.test(data12)){
+const err22 = {instancePath:instancePath+"/bookedId",schemaPath:"#/$defs/id/pattern",keyword:"pattern",params:{pattern: "^[A-Za-z0-9][A-Za-z0-9_-]*$"},message:"must match pattern \""+"^[A-Za-z0-9][A-Za-z0-9_-]*$"+"\""};
+if(vErrors === null){
+vErrors = [err22];
+}
+else {
+vErrors.push(err22);
+}
+errors++;
+}
+}
+else {
+const err23 = {instancePath:instancePath+"/bookedId",schemaPath:"#/$defs/id/type",keyword:"type",params:{type: "string"},message:"must be string"};
+if(vErrors === null){
+vErrors = [err23];
+}
+else {
+vErrors.push(err23);
+}
+errors++;
+}
+}
+if(data.durationMin !== undefined){
+let data13 = data.durationMin;
+if(!(((typeof data13 == "number") && (!(data13 % 1) && !isNaN(data13))) && (isFinite(data13)))){
+const err24 = {instancePath:instancePath+"/durationMin",schemaPath:"#/$defs/durationMin/type",keyword:"type",params:{type: "integer"},message:"must be integer"};
+if(vErrors === null){
+vErrors = [err24];
+}
+else {
+vErrors.push(err24);
+}
+errors++;
+}
+if((typeof data13 == "number") && (isFinite(data13))){
+if(data13 < 0 || isNaN(data13)){
+const err25 = {instancePath:instancePath+"/durationMin",schemaPath:"#/$defs/durationMin/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err25];
+}
+else {
+vErrors.push(err25);
+}
+errors++;
+}
+}
+}
+if(data.price !== undefined){
+let data14 = data.price;
+if((typeof data14 == "number") && (isFinite(data14))){
+if(data14 < 0 || isNaN(data14)){
+const err26 = {instancePath:instancePath+"/price",schemaPath:"#/$defs/price/minimum",keyword:"minimum",params:{comparison: ">=", limit: 0},message:"must be >= 0"};
+if(vErrors === null){
+vErrors = [err26];
+}
+else {
+vErrors.push(err26);
+}
+errors++;
+}
+}
+else {
+const err27 = {instancePath:instancePath+"/price",schemaPath:"#/$defs/price/type",keyword:"type",params:{type: "number"},message:"must be number"};
+if(vErrors === null){
+vErrors = [err27];
+}
+else {
+vErrors.push(err27);
+}
+errors++;
+}
+}
+if(data.priceFor !== undefined){
+let data15 = data.priceFor;
+if(!((data15 === "person") || (data15 === "group"))){
+const err28 = {instancePath:instancePath+"/priceFor",schemaPath:"#/$defs/priceFor/enum",keyword:"enum",params:{allowedValues: schema53.enum},message:"must be equal to one of the allowed values"};
+if(vErrors === null){
+vErrors = [err28];
+}
+else {
+vErrors.push(err28);
 }
 errors++;
 }
@@ -2730,69 +2869,69 @@ errors = vErrors.length;
 }
 }
 if(data.audio !== undefined){
-let data10 = data.audio;
-if(Array.isArray(data10)){
-const len0 = data10.length;
+let data17 = data.audio;
+if(Array.isArray(data17)){
+const len0 = data17.length;
 for(let i0=0; i0<len0; i0++){
-if(!(validate26(data10[i0], {instancePath:instancePath+"/audio/" + i0,parentData:data10,parentDataProperty:i0,rootData,dynamicAnchors}))){
+if(!(validate26(data17[i0], {instancePath:instancePath+"/audio/" + i0,parentData:data17,parentDataProperty:i0,rootData,dynamicAnchors}))){
 vErrors = vErrors === null ? validate26.errors : vErrors.concat(validate26.errors);
 errors = vErrors.length;
 }
 }
 }
 else {
-const err19 = {instancePath:instancePath+"/audio",schemaPath:"#/properties/audio/type",keyword:"type",params:{type: "array"},message:"must be array"};
+const err29 = {instancePath:instancePath+"/audio",schemaPath:"#/properties/audio/type",keyword:"type",params:{type: "array"},message:"must be array"};
 if(vErrors === null){
-vErrors = [err19];
+vErrors = [err29];
 }
 else {
-vErrors.push(err19);
+vErrors.push(err29);
 }
 errors++;
 }
 }
 if(data.tasks !== undefined){
-let data12 = data.tasks;
-if(Array.isArray(data12)){
-const len1 = data12.length;
+let data19 = data.tasks;
+if(Array.isArray(data19)){
+const len1 = data19.length;
 for(let i1=0; i1<len1; i1++){
-if(!(validate36(data12[i1], {instancePath:instancePath+"/tasks/" + i1,parentData:data12,parentDataProperty:i1,rootData,dynamicAnchors}))){
+if(!(validate36(data19[i1], {instancePath:instancePath+"/tasks/" + i1,parentData:data19,parentDataProperty:i1,rootData,dynamicAnchors}))){
 vErrors = vErrors === null ? validate36.errors : vErrors.concat(validate36.errors);
 errors = vErrors.length;
 }
 }
 }
 else {
-const err20 = {instancePath:instancePath+"/tasks",schemaPath:"#/properties/tasks/type",keyword:"type",params:{type: "array"},message:"must be array"};
+const err30 = {instancePath:instancePath+"/tasks",schemaPath:"#/properties/tasks/type",keyword:"type",params:{type: "array"},message:"must be array"};
 if(vErrors === null){
-vErrors = [err20];
+vErrors = [err30];
 }
 else {
-vErrors.push(err20);
+vErrors.push(err30);
 }
 errors++;
 }
 }
 if(data.notes !== undefined){
 if(typeof data.notes !== "string"){
-const err21 = {instancePath:instancePath+"/notes",schemaPath:"#/$defs/text/type",keyword:"type",params:{type: "string"},message:"must be string"};
+const err31 = {instancePath:instancePath+"/notes",schemaPath:"#/$defs/text/type",keyword:"type",params:{type: "string"},message:"must be string"};
 if(vErrors === null){
-vErrors = [err21];
+vErrors = [err31];
 }
 else {
-vErrors.push(err21);
+vErrors.push(err31);
 }
 errors++;
 }
 }
 }
 else {
-const err22 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
+const err32 = {instancePath,schemaPath:"#/type",keyword:"type",params:{type: "object"},message:"must be object"};
 if(vErrors === null){
-vErrors = [err22];
+vErrors = [err32];
 }
 else {
-vErrors.push(err22);
+vErrors.push(err32);
 }
 errors++;
 }

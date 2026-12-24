@@ -46,6 +46,9 @@ function message(error: ErrorObject): string {
       return params.limit === 1 ? 'must not be empty' : `must be at least ${params.limit} characters`
     case 'type':
       return `must be ${params.type === 'object' || params.type === 'array' ? 'an' : 'a'} ${params.type}`
+    case 'false schema':
+      // the only `false` schemas are the keys a stop placeholder can't have (the `then` of its `if`)
+      return 'is not allowed on a placeholder'
     default:
       return error.message ?? keyword
   }
@@ -74,6 +77,8 @@ function toIssues(errors: ErrorObject[]): Issue[] {
   for (const error of pending) {
     const segments = pointerToSegments(error.instancePath)
     const { keyword, params } = error
+    // "must match the then schema": the errors inside it already say which key is wrong
+    if (keyword === 'if') continue
     if (keyword === 'additionalProperties' || keyword === 'unevaluatedProperties') {
       const key = (params.additionalProperty ?? params.unevaluatedProperty) as string
       issues.push({ path: formatPath([...segments, key]), message: 'unknown key (use an x- prefix for custom data)' })

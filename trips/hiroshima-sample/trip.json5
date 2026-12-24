@@ -777,6 +777,12 @@
       stops: [
         { id: 'd6-yamato', time: '10:00', placeId: 'yamato-museum', durationMin: 150, travel: { mode: 'train', line: 'JR Kure Line (rapido Aki-Rapid)', from: 'Hiroshima', to: 'Kure', durationMin: 45, transportId: 'setouchi-pass', notes: 'Poi 5 minuti a piedi dalla stazione di Kure.' } },
         { id: 'd6-kujira', time: '12:45', placeId: 'tetsu-no-kujira', durationMin: 75, travel: { mode: 'walk', durationMin: 3, distanceKm: 0.2 } },
+        // a hole still to fill: not numbered, not on the map, its price is a hint (not in the budget);
+        // the train to Mitaki-dera leaves from the previous stop. `{ placeholder: true }` alone is enough.
+        {
+          id: 'd6-tbd', placeholder: true, time: '14:00', durationMin: 45, title: 'Un dolce o un caffè a Kure', price: 700,
+          notes: 'Idee: il *kaigun curry* in versione dolce, o un caffè sul lungomare prima del treno.',
+        },
         // Mitaki-dera closes at 17:00: on purpose, to show the opening-hours warning on the stop card.
         {
           id: 'd6-mitaki', time: '16:15', placeId: 'mitaki-dera', durationMin: 60,

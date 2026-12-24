@@ -33,6 +33,7 @@
 }
 
 .chip {
+  position: relative; /* the mark of the placeholders */
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -81,4 +82,25 @@
   background: var(--color-signal);
   color: var(--color-on-signal);
   font-weight: 700;
+}
+
+/* the day has placeholders still to fill: a dashed ring in their warning color, on the corner */
+.holes {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 10px;
+  height: 10px;
+  border: 2px dashed var(--color-warning);
+  border-radius: 50%;
+  background: var(--color-warning-soft);
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

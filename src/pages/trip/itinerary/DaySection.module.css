@@ -192,6 +192,11 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* the placeholders still to fill: in the warning color of their cards */
+.stats .holes dd {
+  color: var(--color-warning);
+}
+
 /* "now" on the line of today: the signal color, the only place where it moves */
 .now {
   position: relative;

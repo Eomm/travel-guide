@@ -11,7 +11,7 @@ See `trips/hiroshima-sample/trip.json5` for a complete example.
 | `schemaVersion` | Always `1` for now |
 | `trip` | Title, dates, `timezone` (IANA), `currency` (ISO 4217, used by every price), optional `convertCurrency`, `travelers` (how many people, default 1), content `language` |
 | `places[]` | Places catalog. Places not used by any stop form the wishlist |
-| `days[]` | `date`, optional `start` point, ordered `stops[]`, optional `end` point. A stop references a place (`placeId`) or is a free `title`; `travel` describes how to get there from the previous stop (or from `start`), and `travel.transportId` links it to a transport of the logistics (e.g. a pass); `bookedId` links it to a reservation; `tasks` lists things to do there (see below) |
+| `days[]` | `date`, optional `start` point, ordered `stops[]`, optional `end` point. A stop references a place (`placeId`), is a free `title`, or is a `placeholder` still to fill (see below); `travel` describes how to get there from the previous stop (or from `start`), and `travel.transportId` links it to a transport of the logistics (e.g. a pass); `bookedId` links it to a reservation; `tasks` lists things to do there (see below) |
 | `logistics` | `accommodations[]`, `transports[]` (flights, trains, passes), `reservations[]`, `todos[]` (things to do before the trip, see below) |
 | `resources[]` | Reference material (maps, documents), listed in the Resources tab. `type` says the kind of resource; `placeIds` links it to places (see below) |
 
@@ -94,6 +94,23 @@ Trips with changes (points of passage):
 { id: 'd5-park', time: '10:00', placeId: 'senkoji-park', travel: { mode: 'cablecar', line: 'Senkōji Ropeway', durationMin: 10, price: 500 } },
 ```
 
+Placeholders (holes of the plan):
+- A stop with `placeholder: true` says "something goes here, still to decide". It may have a `title` (a hint:
+  "Lunch around Shibuya"), `time`, `durationMin`, `price` and `notes`; `{ placeholder: true }` alone is enough. It
+  can't have `placeId`, `via`, `bookedId`, `travel`, `tasks` or `audio`: it is nowhere yet.
+- The itinerary shows it as a dashed card in the warning color, with "To decide", the time range (`time` to
+  `time` + `durationMin`) and the hint. It is not numbered, not on the map nor in the route of the day, and has no
+  travel: the stop after it is reached from the point before it (so is the end of the day). The day tabs mark the
+  days with placeholders, and the day recap counts them (not among the stops).
+- Its `price` is shown, faded, as an estimate, and never counted: not in the day, trip or budget totals, nor
+  among the missing prices.
+- Its `time` takes part in the order of the stop times. `npm run check:trips` lists every placeholder as a
+  warning. When decided, drop the flag and set `placeId` or `title` (and the `travel` to reach it).
+
+```json5
+{ id: 'd6-tbd', placeholder: true, time: '14:00', durationMin: 45, title: 'Un dolce o un caffè a Kure', price: 700 },
+```
+
 Transports used by the itinerary:
 - `travel.transportId` (a stop's travel, or `end.travel`) points to `logistics.transports[].id`: the pass, train
   or flight used for that move. The itinerary leg links to the transport and shows its price, faded, for reference
@@ -170,6 +187,7 @@ Errors:
 Warnings:
 - a stop (from `time` for `durationMin`) outside the place's `openingHours.weekly`, or on one of its `closedDates`;
 - a stop on a place whose `status` is not `open`;
+- a placeholder stop (still to fill);
 - a stop, `start` or explicit `end` without coordinates (it can't be placed on the map/route);
 - a travel whose `transportId` is not valid on that day: outside the pass `validFrom`..`validTo`, else outside the
   dates of `departure`..`arrival`.
@@ -204,7 +222,7 @@ file does not change, and the itinerary and logistics totals still count it). A 
 and under its day: unchecked in one, it is unchecked in the other. "Count them all" brings them back.
 
 Stop cost = price of the reservation in `bookedId` if it has one, else the stop `price`, else the place `price`,
-each with its own `priceFor`.
+each with its own `priceFor`. A placeholder costs nothing: its `price` is only shown, as an estimate.
 Task cost = Σ `price` of the stop `tasks` (a task without a price is free); it is added to the stop cost, not
 replaced by it, and shown as its own category ("Tasks").
 

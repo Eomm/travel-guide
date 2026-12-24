@@ -93,7 +93,9 @@ the result is the same file.
   bike) segments, stops hang from it with their number on the line and show time and name on one line, like a
   departure board. A move shows the line (or the mode), then `from → to`, distance, price and the directions
   icon. The right side is one column down the day: every duration (the stay at a stop, a move), and under it
-  the Google Maps icon (directions for a move, the pin for a stop, the start and the end). On the current day a "Now" marker sits on the line before the
+  the Google Maps icon (directions for a move, the pin for a stop, the start and the end). A placeholder (a hole
+  of the plan still to fill) is a dashed card in the warning color with a "+" on the line instead of a number;
+  the day tabs mark the days that have one with a dashed dot, and the day recap counts them. On the current day a "Now" marker sits on the line before the
   first stop still to come (the only animation, off with reduced motion). The day tabs scroll with the mouse
   wheel too. Prices in the trip currency are marked with a yellow highlighter (`--color-money`). Each place
   category has its own hue (`categoryHue` in `src/model/places.ts`: fixed for the known ones, derived from the

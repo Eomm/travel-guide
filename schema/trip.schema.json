@@ -698,9 +698,34 @@
           "required": [
             "title"
           ]
+        },
+        {
+          "required": [
+            "placeholder"
+          ]
         }
       ],
+      "if": {
+        "required": [
+          "placeholder"
+        ]
+      },
+      "then": {
+        "description": "A placeholder has no place yet: it can't be booked, reached, or have tasks and audio.",
+        "properties": {
+          "placeId": false,
+          "via": false,
+          "bookedId": false,
+          "travel": false,
+          "tasks": false,
+          "audio": false
+        }
+      },
       "properties": {
+        "placeholder": {
+          "description": "A hole still to fill in the plan: something goes here, but what is not decided yet. Optional `title` (a hint: 'Lunch around Shibuya'), `time`, `durationMin`, `price` (shown, never counted in the budget) and `notes`. It is not numbered, not on the map nor on the route, and the check lists it as a warning. When decided, drop the flag and set `placeId` or `title`.",
+          "const": true
+        },
         "id": {
           "description": "Optional but recommended: keeps the 'done' state stable when stops are reordered.",
           "$ref": "#/$defs/id"
