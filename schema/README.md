@@ -19,6 +19,8 @@ Resources:
 - Every resource has an `id`, a `type` and the fields of that type. The only type for now is `link`: `name` (the
   link text), `url` (an http(s) URL, or a file in the trip folder such as `docs/metro-map.pdf`, published with the
   trip), an optional `description` (what it contains) and optional `placeIds`.
+  In the Android app a remote PDF `url` (http(s), path ending in `.pdf`) is downloaded at build time and opened
+  offline in the phone's PDF viewer (see README "Private trips and the Android app").
 - A resource can be linked to many places and a place to many resources. The Resources tab shows every resource
   with its description and places; a place page and the itinerary stops on that place show the links only.
 - The schema picks the fields from `type` (a `discriminator`); a new type is a new branch of `tripResource`.

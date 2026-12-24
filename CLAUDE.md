@@ -19,6 +19,7 @@ npm run typecheck    # tsc -b (app + scripts)
 npm run check:trips  # schema + semantic checks on every trips/*/trip.json5; exit 1 on errors
 npm run gen          # regenerate src/model/trip.gen.ts and validate-trip.gen.js from the schema
 npm run audio -- --dry-run [--trip <slug>] [--limit N]   # TTS audio guides via local Ollama
+npm run pdfs         # download the remote PDF resources into trips/<slug>/offline-pdf/ (for the Android app)
 npm run android:apk:docker  # Android debug APK, built in Docker (no Android SDK/JDK needed)
 npm run android:apk         # the same with a local Android SDK + JDK 21
 npm run android:icons       # launcher icons + splash screens from assets/icon-*.svg (rsvg-convert, ImageMagick)
@@ -34,7 +35,9 @@ included. See README "Private trips and the Android app".
 
 Build and install (this machine has no Android SDK or JDK: use Docker):
 
-1. `npm run android:apk:docker`: `android:sync` (`BASE_PATH=/ npm run build` + `cap sync android`), then builds
+1. `npm run android:apk:docker`: `android:sync` (`npm run pdfs`, `OFFLINE_PDFS=1 BASE_PATH=/ npm run build` +
+   `cap sync android`; the remote PDF resources are published as local files and `PdfOpenerPlugin.java` opens
+   them in the system viewer), then builds
    the image of `docker/android/Dockerfile` (`linux/amd64`, emulated on Apple silicon) and runs
    `./gradlew assembleDebug` in it with the repo on `/work` and two named volumes: `travel-guide-gradle`
    (cache) and `travel-guide-android-home` (the debug signing key). Output:

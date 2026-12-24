@@ -150,3 +150,6 @@ vite.config.ts.timestamp-*
 
 # Private trips: never committed, only in local builds (e.g. the Android app)
 trips/private-*/
+
+# Offline copies of the remote PDF resources, only for the Android app (npm run pdfs)
+trips/*/offline-pdf/

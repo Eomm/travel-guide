@@ -1,7 +1,8 @@
 // Vite plugin that publishes the trips as static data under `<base>data/`:
 //   data/index.json          list of TripSummary, sorted by startDate
 //   data/<slug>/trip.json    the validated trip as plain JSON (without `$schema`)
-//   data/<slug>/<path>       every relative resource of the trip (cover, image, audio src, generated audio)
+//   data/<slug>/<path>       every relative resource of the trip (cover, image, audio src, generated audio, and
+//                            with OFFLINE_PDFS=1 the downloaded PDFs: scripts/offline-pdfs.ts)
 // `vite build` emits these files and fails when a trip has errors; `vite dev` serves them from memory,
 // reloads on changes in the trips folder and shows the errors in the overlay (invalid trips are left out).
 import { createReadStream, readFileSync, statSync } from 'node:fs'
@@ -12,6 +13,7 @@ import type { TripSummary } from '../src/model/trip-index.ts'
 import { isRelativeResource, tripResources } from '../src/model/resources.ts'
 import type { Trip } from '../src/model/trip.gen.ts'
 import { countIssues, formatReport, loadTrips, type TripResult } from './load-trips.ts'
+import { offlinePdfsEnabled, withOfflinePdfs } from './offline-pdfs.ts'
 import { withGeneratedAudio } from './tts.ts'
 
 /** A JSON file built in memory, or a file copied from the trip folder. */
@@ -37,7 +39,8 @@ export function outputFiles(results: TripResult[]): Map<string, OutputFile> {
   const valid = results.flatMap(({ slug, dir, trip, errors }) => (trip && !errors.length ? [{ slug, dir, trip }] : []))
   const files = new Map<string, OutputFile>([['index.json', { source: JSON.stringify(tripIndex(valid)) }]])
   for (const { slug, dir, trip: written } of valid) {
-    const trip = withGeneratedAudio(written, dir)
+    const withAudio = withGeneratedAudio(written, dir)
+    const trip = offlinePdfsEnabled() ? withOfflinePdfs(withAudio, dir) : withAudio
     // `$schema` is a path for editors, meaningless once published.
     files.set(`${slug}/trip.json`, { source: JSON.stringify({ ...trip, $schema: undefined }) })
     for (const { resource } of tripResources(trip)) {
@@ -57,6 +60,7 @@ const contentTypes: Record<string, string> = {
   '.png': 'image/png',
   '.webp': 'image/webp',
   '.svg': 'image/svg+xml',
+  '.pdf': 'application/pdf',
 }
 
 /**

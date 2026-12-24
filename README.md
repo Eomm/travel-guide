@@ -197,6 +197,15 @@ The Android app ([Capacitor](https://capacitorjs.com/), configured in `capacitor
 works offline (except the maps). Nothing is uploaded anywhere: the APK is built on your computer and installed
 on your phone by hand.
 
+The remote PDF resources (link resources whose `url` is an http(s) URL ending in `.pdf`) work offline too:
+`npm run android:sync` first runs `npm run pdfs` (`scripts/download-pdfs.ts`), which downloads each of them into
+`trips/<slug>/offline-pdf/<sha256 of the url>.pdf` (git-ignored, so third-party files never reach the repository
+nor GitHub Pages; existing files are kept, unused ones deleted), then builds with `OFFLINE_PDFS=1`, which publishes
+the downloaded file in place of the url. A failed download is only a warning: that link stays remote. The trip
+files are never rewritten. In the app a PDF opens in the phone's PDF viewer (the WebView can't show one): the
+native plugin `android/app/src/main/java/io/github/eomm/travelguide/PdfOpenerPlugin.java` copies it to the app
+cache and opens it, and this works for the PDFs in the trip folder as well.
+
 The APK can be built in two ways:
 
 - **with Docker** (nothing else to install): `npm run android:apk:docker` builds the image of
@@ -207,7 +216,8 @@ The APK can be built in two ways:
   `npm run android:open` to run it on a device or an emulator from Android Studio.
 
 ```sh
-npm run android:sync        # build the site with base / and copy it into android/
+npm run pdfs                # download the remote PDF resources for the app (also run by android:sync)
+npm run android:sync        # download the PDFs, build the site with base / and copy it into android/
 npm run android:apk:docker  # android:sync, then build the APK with Docker
 npm run android:apk         # android:sync, then build the APK with the local Android SDK
 npm run android:open        # open android/ in Android Studio
